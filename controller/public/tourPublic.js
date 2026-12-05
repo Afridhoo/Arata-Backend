@@ -360,9 +360,9 @@ export const getAllTour = catchAsync(async (req, res, next) => {
   const page = Math.max(Number(limit) || 1, 1);
   const limits = 10;
 
-  const [getCategories, getFavorite, value] = await Promise.all([
+  const [getCategories, value] = await Promise.all([
     CategoriesTour.find({ status: 'active' }),
-    [],
+
     Tour.aggregate([
       { $match: match },
 
@@ -385,7 +385,7 @@ export const getAllTour = catchAsync(async (req, res, next) => {
 
     data: {
       value,
-      getFavorite,
+
       getCategories,
     },
   });

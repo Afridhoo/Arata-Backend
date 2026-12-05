@@ -1,8 +1,8 @@
-import catchAsync from "../helper/catchAsync.js";
+import catchAsync from '../helper/catchAsync.js';
 
 export const ApiCallOpenRouter = async (coords, step) => {
   const apiCall = await fetch(
-    'https://api.openrouteservice.org/v2/directions/driving-car/geojson',
+    'https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson',
     {
       method: 'POST',
       headers: {
@@ -15,12 +15,12 @@ export const ApiCallOpenRouter = async (coords, step) => {
       }),
     },
   );
+  
+
   const result = await apiCall.json();
 
   return result;
 };
-
-
 
 export const getLineRoad = catchAsync(async (req, res, next) => {
   const { coordinates, coordsBus, idLocations } = req.body;
@@ -29,6 +29,8 @@ export const getLineRoad = catchAsync(async (req, res, next) => {
     coordinates && ApiCallOpenRouter(coordinates, false),
     coordsBus && ApiCallOpenRouter(coordsBus, true),
   ]);
+
+
 
   const handleFlipCoords = (val, getSegment) => {
     const line = val.features?.[0].geometry.coordinates.map(([lng, lat]) => [
