@@ -97,12 +97,15 @@ export const findUserBy = catchAsync(async (req, res, next) => {
   const user = await User.aggregate([
     { $match: regex },
 
-    { $sort: { createdAt: -1 } },
+    { $sort: { createAt: -1 } },
     { $skip: (pages - 1) * limits },
     { $limit: limits },
   ]);
 
-  if (!user) return next(new errorApp('User Tidak Di Temukan', 404));
+  console.log(user);
+
+  if (user.length === 0)
+    return next(new errorApp('User Tidak Di Temukan', 404));
 
   res.status(200).json({
     status: 'sucsess',

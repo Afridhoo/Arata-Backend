@@ -475,6 +475,7 @@ export const updateDatesTour = catchAsync(async (req, res, next) => {
     await Tour.findByIdAndUpdate(tourId, {
       'startLocation.date': startLocation?.date,
       $set: {
+        soldOut: true,
         'startLocation.time': timeStart,
       },
     });
@@ -508,7 +509,7 @@ export const deleteLocationTour = catchAsync(async (req, res, next) => {
   if (checkIsTourOngoing)
     return next(
       new errorApp(
-        'Tour Ini Sedang Berjalan , Tidak Bisaa Menghapus Lokasi Wisata',
+        'Tour Ini Sedang Berjalan , Tidak Bisa Menghapus Lokasi Wisata',
         400,
       ),
     );

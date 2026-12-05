@@ -165,6 +165,14 @@ export const login = catchAsync(async (req, res, next) => {
   const user = await User.findOne({ email }).select('+password +loginAttempts');
   if (!user) return next(new errorApp('account does not exist.', 404));
 
+  if (user.authProvider === 'google' && !user.password)
+    return next(
+      new errorApp(
+        'Akun Anda Di Daftar Melalui Google , Silahkan Gunakan Google Untuk Login',
+        401,
+      ),
+    );
+
   if (!user.isEmailVerified)
     return next(new errorApp('Anda Belum Melakukan Verivikasi OTP', 400));
 
@@ -175,10 +183,6 @@ export const login = catchAsync(async (req, res, next) => {
         400,
       ),
     );
-
-  if (user.blockPasswordLogin > Date.now()) {
-    return next(new errorApp('Please wait 10 minutes for login again', 400));
-  }
 
   const correctPassword = await user?.compareBycrpt(password, user.password);
   if (!correctPassword) {
