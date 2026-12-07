@@ -3,6 +3,10 @@ import catchAsync from '../../../helper/catchAsync.js';
 import errorApp from '../../../helper/errorQuery.js';
 import { Documentation } from '../../../models/model_dokumentation.js';
 
+
+
+
+
 export const getDocumentationMe = catchAsync(async (req, res, next) => {
   const middelwareReq = req.user;
 

@@ -306,7 +306,14 @@ export const getTrip = catchAsync(async (req, res, next) => {
 
   res.status(200).json({
     staus: 'sucsess',
-    data: getBooking ? { getReview, getTourTrip, getGuideReview } : [],
+    data: getBooking
+      ? {
+          getReview,
+          getTourTrip,
+          getGuideReview,
+          inviteCode: getBooking.inviteCode,
+        }
+      : [],
   });
 });
 

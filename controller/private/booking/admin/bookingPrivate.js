@@ -2,7 +2,7 @@ import catchAsync from '../../../../helper/catchAsync.js';
 import errorApp from '../../../../helper/errorQuery.js';
 import { Notification_ConfirmedBooking } from '../../../../helper/handlerNotification.js';
 import { Booking } from '../../../../models/model_booking.js';
-
+import crypto from 'crypto';
 import { Tour } from '../../../../models/model_tour.js';
 
 export const getRevenueBooking = catchAsync(async (req, res, next) => {
@@ -173,7 +173,9 @@ export const updateBooking = catchAsync(async (req, res, next) => {
       soldOut: true,
     });
 
-  if (status === 'confirmed') {
+    
+    if (status === 'confirmed') {
+    const inviteCode = crypto.randomBytes(8).toString('hex');
     await Promise.all([
       Notification_ConfirmedBooking({
         bookingId,
@@ -191,6 +193,8 @@ export const updateBooking = catchAsync(async (req, res, next) => {
       Booking.findByIdAndUpdate(bookingId, {
         status: status,
         confirmAt: Date.now(),
+        inviteActive: true,
+        inviteCode,
       }),
     ]);
   }

@@ -27,6 +27,9 @@ const bookingSchema = new mongoose.Schema(
 
     dateFinished: Date,
 
+    inviteCode: { type: String, unique: true },
+    inviteActive: { type: Boolean, default: true },
+
     payment: {
       type: String,
       enum: ['Qris'],

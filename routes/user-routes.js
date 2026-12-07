@@ -1,6 +1,5 @@
 import express from 'express';
 import {
-
   updateUser,
   getStatsMe,
   convertImageUser,
@@ -22,6 +21,7 @@ import {
 
 import { uploadImageUser } from '../helper/multer.js';
 import { accsess, protect } from '../middleware/auth/authorization.js';
+import { getTripShared } from '../controller/public/tripShared.js';
 
 export const userRouter = express.Router();
 userRouter.route('/signup').post(otpAuthRegister);
@@ -34,6 +34,7 @@ userRouter.route('/loginByGoogle').post(loginByGoogle);
 userRouter.route('/forgotPassword').post(forgotPassword);
 userRouter.route('/resetPassword/:token').patch(resetPassword);
 
+userRouter.route('/getTripShared/:id').get(getTripShared);
 userRouter.use(protect);
 userRouter.route('/getAccount').get(getAccountMe);
 userRouter.route('/getStatsMe').get(getStatsMe);
@@ -42,10 +43,10 @@ userRouter
   .route('/updateAccount')
   .patch(uploadImageUser, convertImageUser, updateUser);
 
-
 userRouter.route('/getUser').get(accsess('admin'), findUserBy);
 
 userRouter.route('/getTripMe').get(accsess('user', 'admin'), getTrip);
+
 userRouter
   .route('/getUserAndBooking/:userId')
   .get(accsess('guide'), getUserAndBooking);

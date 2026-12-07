@@ -8,6 +8,8 @@ import { accsess, protect } from '../middleware/auth/authorization.js';
 
 export const guideHistoriesRouter = express.Router();
 
+
+
 guideHistoriesRouter.use(protect);
 guideHistoriesRouter
   .route('/getGuideHistoriesMe')

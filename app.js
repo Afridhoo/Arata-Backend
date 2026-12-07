@@ -42,7 +42,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/api', limiter);
+// app.use('/api', limiter);
 //
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
