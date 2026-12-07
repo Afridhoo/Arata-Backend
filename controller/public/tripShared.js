@@ -1,9 +1,8 @@
 import catchAsync from '../../helper/catchAsync.js';
 import errorApp from '../../helper/errorQuery.js';
-import { Review } from '../../models/model.review.js';
 import { Booking } from '../../models/model_booking.js';
-import { guideReview } from '../../models/model_guideReview.js';
 import { Tour } from '../../models/model_tour.js';
+import { User } from '../../models/model_user.js';
 
 export const getTripShared = catchAsync(async (req, res, next) => {
   const { id: inviteCode } = req.params;
@@ -14,11 +13,9 @@ export const getTripShared = catchAsync(async (req, res, next) => {
     inviteCode,
   });
 
- 
+  const [userInvite, getTourTrip] = await Promise.all([
+    User.findById(getBooking.user).select('name photo telphone'),
 
-  const [getReview, getGuideReview, getTourTrip] = await Promise.all([
-    Review.find({ booking: getBooking?._id }),
-    guideReview.find({ booking: getBooking?._id }),
     Tour.aggregate([
       { $match: { _id: getBooking?.tour } },
       {
@@ -114,7 +111,9 @@ export const getTripShared = catchAsync(async (req, res, next) => {
                                     $filter: {
                                       input: '$guideIdentity',
                                       as: 'i',
-                                      cond: { $eq: ['$$i._id', '$$el.guides'] },
+                                      cond: {
+                                        $eq: ['$$i._id', '$$el.guides'],
+                                      },
                                     },
                                   },
                                   0,
@@ -203,9 +202,9 @@ export const getTripShared = catchAsync(async (req, res, next) => {
     staus: 'sucsess',
     data: getBooking
       ? {
-          getReview,
           getTourTrip,
-          getGuideReview,
+
+          userInvite,
           inviteCode: getBooking.inviteCode,
         }
       : [],

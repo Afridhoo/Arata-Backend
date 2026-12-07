@@ -2,18 +2,22 @@ import mongoose from 'mongoose';
 import catchAsync from '../../../helper/catchAsync.js';
 import errorApp from '../../../helper/errorQuery.js';
 import { Documentation } from '../../../models/model_dokumentation.js';
-
-
-
-
+import { Booking } from '../../../models/model_booking.js';
+import { handleOneObjMongoose } from '../../../helper/handlerObjMongoose.js';
 
 export const getDocumentationMe = catchAsync(async (req, res, next) => {
   const middelwareReq = req.user;
 
-  if (!middelwareReq) return next(new errorApp('Id NOT FOUND', 404));
+  const getBooking = await Booking.find({
+    user: handleOneObjMongoose(middelwareReq._id),
+    status: { $in: ['confirmed', 'finished'] },
+  }).select('_id');
+
+  if (!getBooking) next(new errorApp(404, 'Data Dokumentasi Tidak Ada'));
+  const getIdBooking = getBooking?.map((s) => s._id);
 
   const docMe = await Documentation.aggregate([
-    { $match: { 'userBooking.userId': middelwareReq._id } },
+    { $match: { userBookingId: { $in: getIdBooking } } },
 
     {
       $lookup: {
@@ -73,19 +77,25 @@ export const getDocumentationMe = catchAsync(async (req, res, next) => {
 
 export const getDocById = catchAsync(async (req, res, next) => {
   const { id } = req.params;
-
   const middelwareReq = req.user;
-  const objId = new mongoose.Types.ObjectId(id);
+
+  const getBooking = await Booking.find({
+    user: handleOneObjMongoose(middelwareReq._id),
+    status: { $in: ['confirmed', 'finished'] },
+  }).select('_id');
+
+  if (!getBooking) next(new errorApp(404, 'Data Dokumentasi Tidak Ada'));
+  const getIdBooking = getBooking?.map((s) => s._id);
 
   const checking = await Documentation.exists({
-    _id: objId,
-    'userBooking.userId': { $in: middelwareReq._id },
+    _id: handleOneObjMongoose(id),
+    userBookingId: { $in: getIdBooking },
   });
 
   if (!checking) return next(new errorApp('Tidak Bisa Mengakses URL ini', 400));
 
   const getDoc = await Documentation.aggregate([
-    { $match: { _id: objId } },
+    { $match: { _id: handleOneObjMongoose(id) } },
 
     {
       $lookup: {
