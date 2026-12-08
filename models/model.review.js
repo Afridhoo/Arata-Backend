@@ -30,6 +30,14 @@ const reviewSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'user still empty'],
     },
+
+    userJoined: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      required: [true, 'user still empty'],
+    },
+    
+
     ratingType: {
       type: String,
       enum: ['nice', 'bad'],

@@ -120,7 +120,6 @@ export const getTrip = catchAsync(async (req, res, next) => {
   const getBooking = await Booking.findOne({
     user: middelwareReq?._id,
     status: 'confirmed',
-    isJoinGroup: false,
   });
 
   const [getReview, getGuideReview, getTourTrip] = await Promise.all([
@@ -288,6 +287,7 @@ export const getTrip = catchAsync(async (req, res, next) => {
           categories: 1,
           slot: 1,
           'documentation.trip': 1,
+          'documentation._id': 1,
           imageCover: 1,
           locations: 1,
           duration: 1,
@@ -337,70 +337,52 @@ export const SaveTripShared = catchAsync(async (req, res, next) => {
   const getBooking = await Booking.findOne({ inviteCode, inviteActive: true });
 
   if (!getBooking)
-    next(
+    return next(
       new errorApp(
         'Perjalanan Tidak Ada Atau Kode Sudah Tidak Valid Lagi',
         404,
       ),
     );
+  const { user, userJoined, _id: idBooking } = getBooking;
+  const { _id, name } = middelwareReq;
+  const checkIsUserSame = user.toString() === _id.toString();
 
-  const checkUserIsExist = await Booking.exists({
-    inviteCode,
-    user: middelwareReq,
-  });
+  if (checkIsUserSame)
+    return next(
+      new errorApp(
+        `Perjalanan Ini Sudah Ada Di Histori Akun Anda ${name} 👀`,
+        400,
+      ),
+    );
 
-  if (checkUserIsExist)
-    next(
+  if (userJoined.includes(handleOneObjMongoose(_id)))
+    return next(
       new errorApp('Kamu Sudah Menambahkan Perjalanan Ini Ke Akun Anda', 400),
     );
 
-  const {
-    tour,
-    totalPrice,
-    quantity,
-    status,
-    payment,
-    bookingDate,
-    confirmAt,
-    inviteCode: CodeJoin,
-    inviteActive,
-    _id,
-  } = getBooking;
-
   const getDoc = await Documentation.findOne({
-    userBookingId: { $in: handleOneObjMongoose(_id) },
+    userBookingId: { $in: handleOneObjMongoose(idBooking) },
     statusDocumentation: 'ongoing',
   });
 
-  if (!getDoc) next(new errorApp('Data Dokumentasi Tidak Ditemukan', 404));
+  if (!getDoc)
+    return next(new errorApp('Data Dokumentasi Tidak Ditemukan', 404));
 
-  const response = await Booking.create({
-    user: middelwareReq._id,
-    tour,
-    totalPrice,
-    quantity,
-    status,
-    payment,
-    bookingDate,
-    confirmAt,
-    inviteActive,
-    inviteCode: CodeJoin,
-    isJoinGroup: true,
-  });
-
-  if (response)
-    await Promise.all([
-      Notification.create({
-        booking: response._id,
-        user: middelwareReq._id,
-        message:
-          'Perjalanan Yang Anda Simpan Berhasil , Silahkan Cek Dihalaman Histori',
-        typeNotif: 'TripJoin',
-      }),
-      Documentation.findByIdAndUpdate(getDoc._id, {
-        $push: { userBookingId: response._id },
-      }),
-    ]);
+  await Promise.all([
+    Booking.findByIdAndUpdate(getBooking._id, {
+      $push: { userJoined: middelwareReq._id },
+    }),
+    Notification.create({
+      booking: getBooking._id,
+      user: middelwareReq._id,
+      message:
+        'Perjalanan Yang Anda Simpan Berhasil, Silahkan Cek Dihalaman Histori',
+      typeNotif: 'TripJoin',
+    }),
+    Documentation.findByIdAndUpdate(getDoc._id, {
+      $push: { userBookingJoined: middelwareReq._id },
+    }),
+  ]);
 
   res.status(204).send();
 });

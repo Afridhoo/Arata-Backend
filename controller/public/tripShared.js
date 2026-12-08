@@ -180,6 +180,7 @@ export const getTripShared = catchAsync(async (req, res, next) => {
           categories: 1,
           slot: 1,
           'documentation.trip': 1,
+          'documentation._id': 1,
           imageCover: 1,
           locations: 1,
           duration: 1,

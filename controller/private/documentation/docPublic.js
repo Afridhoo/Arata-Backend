@@ -1,16 +1,33 @@
-import mongoose from 'mongoose';
 import catchAsync from '../../../helper/catchAsync.js';
 import { Documentation } from '../../../models/model_dokumentation.js';
+import errorApp from '../../../helper/errorQuery.js';
+import { Booking } from '../../../models/model_booking.js';
 
 export const getHistoriesByInviteId = catchAsync(async (req, res, next) => {
-  const { idTour, idShared } = req.params;
+  const { id: idJoin } = req.params;
+
+  const getBooking = await Booking.findOne({
+    inviteCode: idJoin,
+    inviteActive: true,
+  });
+
+  if (!getBooking)
+    return next(
+      new errorApp('Kode Join Tidak Ada Atau Sudah Tidak Valid Lagi', 401),
+    );
+
+  const getDocExist = await Documentation.exists({
+    userBookingId: { $in: getBooking._id },
+    statusDocumentation: 'ongoing',
+  });
+
+  if (!getDocExist)
+    return next(
+      new errorApp('Kode Join Tidak Ada Atau Sudah Tidak Valid Lagi', 401),
+    );
 
   const getDoc = await Documentation.aggregate([
-    {
-      $match: {
-        tour: new mongoose.Types.ObjectId(idTour),
-      },
-    },
+    { $match: getDocExist },
 
     {
       $lookup: {

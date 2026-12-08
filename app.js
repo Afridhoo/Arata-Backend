@@ -16,9 +16,10 @@ import { guideRouter } from './routes/guide-routes.js';
 import { guideHistoriesRouter } from './routes/guideHistories-routes.js';
 import { guideReviewRouter } from './routes/guideReview-routes.js';
 import { favoriteRouter } from './routes/favorite-routes.js';
-import { documentationRouter } from './routes/documentation-routes.js';
+;
 import { categoriesRouter } from './routes/categories-routes.js';
 import cookieParser from 'cookie-parser';
+import { documentationRouter } from './routes/histories-routes.js';
 
 export const app = express();
 

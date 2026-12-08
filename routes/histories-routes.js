@@ -8,9 +8,7 @@ import { accsess, protect } from '../middleware/auth/authorization.js';
 import { getHistoriesByInviteId } from '../controller/private/documentation/docPublic.js';
 
 export const documentationRouter = express.Router();
-documentationRouter
-  .route('/getDocShared/:idTour/shared/:idShared')
-  .get(getHistoriesByInviteId);
+documentationRouter.route('/getDocShared/:id').get(getHistoriesByInviteId);
 
 documentationRouter.use(protect);
 documentationRouter

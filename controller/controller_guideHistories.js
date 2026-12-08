@@ -4,6 +4,7 @@ import { Documentation } from '../models/model_dokumentation.js';
 import { GuideHistory } from '../models/model_guideHistory.js';
 import { Guide } from '../models/model_guides.js';
 import errorApp from '../helper/errorQuery.js';
+import { handleOneObjMongoose } from '../helper/handlerObjMongoose.js';
 
 export const getHistoriesMe = catchAsync(async (req, res, next) => {
   const middlewareReq = req.user;
@@ -106,7 +107,7 @@ export const getHistoriesMe = catchAsync(async (req, res, next) => {
 });
 
 export const getHistoriesById = catchAsync(async (req, res, next) => {
-  const { id: idTour } = req.params;
+  const { id } = req.params;
   const middlewareReq = req.user;
 
   const getMeGuide = await Guide.findOne({ guides: middlewareReq._id });
@@ -118,15 +119,7 @@ export const getHistoriesById = catchAsync(async (req, res, next) => {
     return next(new errorApp('Tidak Bisa Mengakses URL Ini', 400));
 
   const getDoc = await Documentation.aggregate([
-    {
-      $match: {
-        tour: new mongoose.Types.ObjectId(idTour),
-        $or: [
-          { guide: { $eq: getMeGuide?._id } },
-          { 'userBooking.userId': { $eq: middlewareReq?._id } },
-        ],
-      },
-    },
+    { $match: { _id: handleOneObjMongoose(id) } },
 
     {
       $lookup: {

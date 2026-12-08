@@ -18,11 +18,20 @@ const guideReviewSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'Review harus terkait ke guide'],
     },
+
     user: {
       type: mongoose.Schema.ObjectId,
       ref: 'User',
       required: [true, 'Review harus terkait ke user'],
     },
+
+    userJoined: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'User',
+      required: [true, 'Review harus terkait ke user'],
+    },
+    
+
     tour: {
       type: mongoose.Schema.ObjectId,
       ref: 'Tour',

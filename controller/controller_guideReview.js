@@ -4,6 +4,18 @@ import { guideReview } from '../models/model_guideReview.js';
 import { Booking } from '../models/model_booking.js';
 import errorApp from '../helper/errorQuery.js';
 
+export const PostReviewGuideShared = catchAsync(async (req, res, next) => {
+  const value = req.body.value;
+  const bookingId = value[0].booking;
+  const middlewareReq = req.user;
+
+  console.log(middlewareReq);
+
+  res.status(200).json({
+    status: 'sucsess',
+  });
+});
+
 export const PostReviewGuide = catchAsync(async (req, res, next) => {
   const value = req.body.value;
   const bookingId = value[0].booking;

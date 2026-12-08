@@ -27,9 +27,7 @@ guideRouter
   .patch(accsess('guide'), UpdateUserBooking);
 
 guideRouter.route('/addNewSkill').patch(accsess('guide'), updateSkillGuide);
-
 guideRouter.route('/deleteOneSkill').patch(accsess('guide'), deleteSkillGuide);
-
 guideRouter.route('/getTourGuides').get(accsess('guide'), getTourGuides);
 
 guideRouter

@@ -2,22 +2,21 @@ import mongoose from 'mongoose';
 import catchAsync from '../../../helper/catchAsync.js';
 import errorApp from '../../../helper/errorQuery.js';
 import { Documentation } from '../../../models/model_dokumentation.js';
-import { Booking } from '../../../models/model_booking.js';
-import { handleOneObjMongoose } from '../../../helper/handlerObjMongoose.js';
 
 export const getDocumentationMe = catchAsync(async (req, res, next) => {
   const middelwareReq = req.user;
 
-  const getBooking = await Booking.find({
-    user: handleOneObjMongoose(middelwareReq._id),
-    status: { $in: ['confirmed', 'finished'] },
-  }).select('_id');
-
-  if (!getBooking) next(new errorApp(404, 'Data Dokumentasi Tidak Ada'));
-  const getIdBooking = getBooking?.map((s) => s._id);
+  if (!middelwareReq) return next(new errorApp('Id NOT FOUND', 404));
 
   const docMe = await Documentation.aggregate([
-    { $match: { userBookingId: { $in: getIdBooking } } },
+    {
+      $match: {
+        $or: [
+          { 'userBooking.userId': middelwareReq._id },
+          { userBookingJoined: middelwareReq._id },
+        ],
+      },
+    },
 
     {
       $lookup: {
@@ -77,25 +76,22 @@ export const getDocumentationMe = catchAsync(async (req, res, next) => {
 
 export const getDocById = catchAsync(async (req, res, next) => {
   const { id } = req.params;
+
   const middelwareReq = req.user;
-
-  const getBooking = await Booking.find({
-    user: handleOneObjMongoose(middelwareReq._id),
-    status: { $in: ['confirmed', 'finished'] },
-  }).select('_id');
-
-  if (!getBooking) next(new errorApp(404, 'Data Dokumentasi Tidak Ada'));
-  const getIdBooking = getBooking?.map((s) => s._id);
+  const objId = new mongoose.Types.ObjectId(id);
 
   const checking = await Documentation.exists({
-    _id: handleOneObjMongoose(id),
-    userBookingId: { $in: getIdBooking },
+    _id: objId,
+    $or: [
+      { 'userBooking.userId': { $in: middelwareReq._id } },
+      { userBookingJoined: { $in: middelwareReq._id } },
+    ],
   });
 
   if (!checking) return next(new errorApp('Tidak Bisa Mengakses URL ini', 400));
 
   const getDoc = await Documentation.aggregate([
-    { $match: { _id: handleOneObjMongoose(id) } },
+    { $match: { _id: objId } },
 
     {
       $lookup: {
@@ -111,14 +107,31 @@ export const getDocById = catchAsync(async (req, res, next) => {
     {
       $lookup: {
         from: 'bookings',
-        let: { idBooking: '$userBookingId' },
+        let: { idBooking: '$userBookingId', usersJoined: '$userBookingJoined' },
         pipeline: [
           {
             $match: {
               $expr: {
-                $and: [
-                  { $eq: ['$user', middelwareReq._id] },
-                  { $in: ['$_id', { $ifNull: ['$$idBooking', []] }] },
+                $or: [
+                  {
+                    $and: [
+                      { $eq: ['$user', middelwareReq._id] },
+                      { $in: ['$_id', { $ifNull: ['$$idBooking', []] }] },
+                    ],
+                  },
+                  {
+                    $gt: [
+                      {
+                        $size: {
+                          $setIntersection: [
+                            { $ifNull: ['$userJoined', []] },
+                            { $ifNull: ['$$usersJoined', []] },
+                          ],
+                        },
+                      },
+                      0,
+                    ],
+                  },
                 ],
               },
             },
@@ -131,14 +144,19 @@ export const getDocById = catchAsync(async (req, res, next) => {
     {
       $lookup: {
         from: 'reviews',
-        let: { idBooking: '$userBookingId' },
+        let: { idBooking: '$userBookingId', usersJoined: '$userBookingJoined' },
         pipeline: [
           {
             $match: {
               $expr: {
-                $and: [
-                  { $eq: ['$user', middelwareReq._id] },
-                  { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
+                $or: [
+                  {
+                    $and: [
+                      { $eq: ['$user', middelwareReq._id] },
+                      { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
+                    ],
+                  },
+                  { $in: ['$userJoined', { $ifNull: ['$$usersJoined', []] }] },
                 ],
               },
             },
@@ -153,14 +171,19 @@ export const getDocById = catchAsync(async (req, res, next) => {
     {
       $lookup: {
         from: 'guidereviews',
-        let: { idBooking: '$userBookingId' },
+        let: { idBooking: '$userBookingId', usersJoined: '$userBookingJoined' },
         pipeline: [
           {
             $match: {
               $expr: {
-                $and: [
-                  { $eq: ['$user', middelwareReq._id] },
-                  { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
+                $or: [
+                  {
+                    $and: [
+                      { $eq: ['$user', middelwareReq._id] },
+                      { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
+                    ],
+                  },
+                  { $in: ['$userJoined', { $ifNull: ['$$usersJoined', []] }] },
                 ],
               },
             },

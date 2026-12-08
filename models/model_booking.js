@@ -29,7 +29,7 @@ const bookingSchema = new mongoose.Schema(
 
     inviteCode: { type: String, unique: true },
     inviteActive: { type: Boolean, default: true },
-    isJoinGroup: { type: Boolean, default: false },
+    userJoined: [{ type: mongoose.Schema.ObjectId, ref: 'User' }],
 
     payment: {
       type: String,
