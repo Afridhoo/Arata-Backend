@@ -123,8 +123,8 @@ export const getTrip = catchAsync(async (req, res, next) => {
   });
 
   const [getReview, getGuideReview, getTourTrip] = await Promise.all([
-    Review.find({ booking: getBooking?._id }),
-    guideReview.find({ booking: getBooking?._id }),
+    Review.find({ booking: getBooking?._id, user: middelwareReq._id }),
+    guideReview.find({ booking: getBooking?._id, user: middelwareReq._id }),
     Tour.aggregate([
       { $match: { _id: getBooking?.tour } },
       {
