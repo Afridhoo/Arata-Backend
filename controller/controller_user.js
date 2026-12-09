@@ -10,9 +10,7 @@ import { Tour } from '../models/model_tour.js';
 import { guideReview } from '../models/model_guideReview.js';
 import { Favorite } from '../models/model_favorite.js';
 import { GuideHistory } from '../models/model_guideHistory.js';
-import { Notification } from '../models/model_notification.js';
-import { Documentation } from '../models/model_dokumentation.js';
-import { handleOneObjMongoose } from '../helper/handlerObjMongoose.js';
+
 
 export const convertImageUser = catchAsync(async (req, res, next) => {
   const file = req.file;
@@ -330,60 +328,3 @@ export const getUserAndBooking = catchAsync(async (req, res, next) => {
   });
 });
 
-export const SaveTripShared = catchAsync(async (req, res, next) => {
-  const middelwareReq = req.user;
-  const { id: inviteCode } = req.body;
-  
-
-  const getBooking = await Booking.findOne({ inviteCode, inviteActive: true });
-
-  if (!getBooking)
-    return next(
-      new errorApp(
-        'Perjalanan Tidak Ada Atau Kode Sudah Tidak Valid Lagi',
-        404,
-      ),
-    );
-  const { user, userJoined, _id: idBooking } = getBooking;
-  const { _id, name } = middelwareReq;
-  const checkIsUserSame = user.toString() === _id.toString();
-
-  if (checkIsUserSame)
-    return next(
-      new errorApp(
-        `Perjalanan Ini Sudah Ada Di Histori Akun Anda ${name} 👀`,
-        400,
-      ),
-    );
-
-  if (userJoined.includes(handleOneObjMongoose(_id)))
-    return next(
-      new errorApp('Kamu Sudah Menambahkan Perjalanan Ini Ke Akun Anda', 400),
-    );
-
-  const getDoc = await Documentation.findOne({
-    userBookingId: { $in: handleOneObjMongoose(idBooking) },
-    statusDocumentation: 'ongoing',
-  });
-
-  if (!getDoc)
-    return next(new errorApp('Data Dokumentasi Tidak Ditemukan', 404));
-
-  await Promise.all([
-    Booking.findByIdAndUpdate(getBooking._id, {
-      $push: { userJoined: middelwareReq._id },
-    }),
-    Notification.create({
-      booking: getBooking._id,
-      user: middelwareReq._id,
-      message:
-        'Perjalanan Yang Anda Simpan Berhasil, Silahkan Cek Dihalaman Histori',
-      typeNotif: 'TripJoin',
-    }),
-    Documentation.findByIdAndUpdate(getDoc._id, {
-      $push: { userBookingJoined: middelwareReq._id },
-    }),
-  ]);
-
-  res.status(204).send();
-});

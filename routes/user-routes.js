@@ -7,7 +7,7 @@ import {
   getTrip,
   getUserAndBooking,
   getAccountMe,
-  SaveTripShared,
+
 } from '../controller/controller_user.js';
 
 import {
@@ -47,9 +47,6 @@ userRouter
 userRouter.route('/getUser').get(accsess('admin'), findUserBy);
 
 userRouter.route('/getTripMe').get(accsess('user', 'admin'), getTrip);
-userRouter
-  .route('/saveTripShared')
-  .post(accsess('user', 'admin'), SaveTripShared);
 
 userRouter
   .route('/getUserAndBooking/:userId')

@@ -1,6 +1,7 @@
 import express from 'express';
 import { accsess, protect } from '../middleware/auth/authorization.js';
 import {
+  AcceptUserJoined,
   CreateUserJoinedDelayed,
   GetUserJoinedDelayedUserInvite,
 } from '../controller/controller_userJoinedDelayed.js';
@@ -13,5 +14,9 @@ userJoinedDelayedRouter
   .post(accsess('user', 'admin'), CreateUserJoinedDelayed);
 
 userJoinedDelayedRouter
-  .route('/UserInvite')
+  .route('/UserJoined')
   .get(accsess('user', 'admin'), GetUserJoinedDelayedUserInvite);
+
+userJoinedDelayedRouter
+  .route('/acceptUserJoined')
+  .post(accsess('user', 'admin'), AcceptUserJoined);

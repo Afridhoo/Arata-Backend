@@ -144,7 +144,7 @@ export const getDocById = catchAsync(async (req, res, next) => {
     {
       $lookup: {
         from: 'reviews',
-        let: { idBooking: '$userBookingId', usersJoined: '$userBookingJoined' },
+        let: { idBooking: '$userBookingId' },
         pipeline: [
           {
             $match: {
@@ -156,7 +156,8 @@ export const getDocById = catchAsync(async (req, res, next) => {
                       { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
                     ],
                   },
-                  { $in: ['$userJoined', { $ifNull: ['$$usersJoined', []] }] },
+
+                  { $eq: ['$userJoined', middelwareReq._id] },
                 ],
               },
             },
@@ -171,7 +172,7 @@ export const getDocById = catchAsync(async (req, res, next) => {
     {
       $lookup: {
         from: 'guidereviews',
-        let: { idBooking: '$userBookingId', usersJoined: '$userBookingJoined' },
+        let: { idBooking: '$userBookingId' },
         pipeline: [
           {
             $match: {
@@ -183,7 +184,8 @@ export const getDocById = catchAsync(async (req, res, next) => {
                       { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
                     ],
                   },
-                  { $in: ['$userJoined', { $ifNull: ['$$usersJoined', []] }] },
+
+                  { $eq: ['$userJoined', middelwareReq._id] },
                 ],
               },
             },
