@@ -36,7 +36,6 @@ const reviewSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'user still empty'],
     },
-    
 
     ratingType: {
       type: String,
@@ -72,7 +71,7 @@ reviewSchema.statics.calcAvgRating = async function (tourId) {
 
   if (newRatingObj) await Tour.findByIdAndUpdate(tourId, newRatingTour);
   else
-    await await Tour.findByIdAndUpdate(tourId, {
+    await Tour.findByIdAndUpdate(tourId, {
       ratingsAverage: 0,
       ratingsQuantity: 0,
     });

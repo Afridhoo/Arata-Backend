@@ -333,6 +333,7 @@ export const getUserAndBooking = catchAsync(async (req, res, next) => {
 export const SaveTripShared = catchAsync(async (req, res, next) => {
   const middelwareReq = req.user;
   const { id: inviteCode } = req.body;
+  
 
   const getBooking = await Booking.findOne({ inviteCode, inviteActive: true });
 
