@@ -4,7 +4,17 @@ const notificationSchema = new mongoose.Schema({
   booking: {
     type: mongoose.Schema.ObjectId,
     ref: 'Booking',
-    required: [true, 'booking still empty'],
+  },
+
+  statusNotification: {
+    type: String,
+    enum: ['pending', 'succses', 'failed'],
+    default: 'pending',
+  },
+
+  joinDelayed: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'userJoinedDelayed',
   },
   user: {
     type: mongoose.Schema.ObjectId,
@@ -23,7 +33,6 @@ const notificationSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
-  typeNotif: String,
 });
 
 export const Notification = mongoose.model('Notification', notificationSchema);

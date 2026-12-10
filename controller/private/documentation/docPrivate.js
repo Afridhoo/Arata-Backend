@@ -156,8 +156,12 @@ export const getDocById = catchAsync(async (req, res, next) => {
                       { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
                     ],
                   },
-
-                  { $eq: ['$userJoined', middelwareReq._id] },
+                  {
+                    $and: [
+                      { $eq: ['$userJoined', middelwareReq._id] },
+                      { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
+                    ],
+                  },
                 ],
               },
             },
@@ -185,7 +189,12 @@ export const getDocById = catchAsync(async (req, res, next) => {
                     ],
                   },
 
-                  { $eq: ['$userJoined', middelwareReq._id] },
+                  {
+                    $and: [
+                      { $eq: ['$userJoined', middelwareReq._id] },
+                      { $in: ['$booking', { $ifNull: ['$$idBooking', []] }] },
+                    ],
+                  },
                 ],
               },
             },

@@ -3,6 +3,7 @@ import { accsess, protect } from '../middleware/auth/authorization.js';
 import {
   AcceptUserJoined,
   CreateUserJoinedDelayed,
+  DeleteUserAccept,
   GetUserJoinedDelayedUserInvite,
 } from '../controller/controller_userJoinedDelayed.js';
 
@@ -19,4 +20,5 @@ userJoinedDelayedRouter
 
 userJoinedDelayedRouter
   .route('/acceptUserJoined')
-  .post(accsess('user', 'admin'), AcceptUserJoined);
+  .post(accsess('user', 'admin'), AcceptUserJoined)
+  .delete(accsess('user', 'admin'), DeleteUserAccept);

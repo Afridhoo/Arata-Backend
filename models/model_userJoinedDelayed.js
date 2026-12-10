@@ -19,7 +19,8 @@ const userJoinedDelayedSchema = new mongoose.Schema({
 
   createdAt: { type: Date, default: Date.now() },
   confirmAt: Date,
-
+  canceledAt: Date,
+  
   statusAccept: {
     type: String,
     enum: ['pending', 'accept', 'cancel'],
