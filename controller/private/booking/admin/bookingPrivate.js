@@ -4,19 +4,132 @@ import { Notification_ConfirmedBooking } from '../../../../helper/handlerNotific
 import { Booking } from '../../../../models/model_booking.js';
 import crypto from 'crypto';
 import { Tour } from '../../../../models/model_tour.js';
+import { Guide } from '../../../../models/model_guides.js';
+
+function getChartDateRange(range, now = new Date()) {
+  const jakartaOffset = 7 * 60 * 60 * 1000;
+  const jakartaNow = new Date(now.getTime() + jakartaOffset);
+
+  const start = new Date(
+    Date.UTC(
+      jakartaNow.getUTCFullYear(),
+      jakartaNow.getUTCMonth(),
+      jakartaNow.getUTCDate(),
+    ),
+  );
+
+  const currentDay = start.getUTCDate();
+
+  if (range === 'month') start.setUTCDate(1);
+  if (range === '7d') start.setUTCDate(start.getUTCDate() - 6);
+
+  if (range === '3months' || range === 'year') {
+    const monthsBack = range === '3months' ? 3 : 12;
+
+    start.setUTCDate(1);
+    start.setUTCMonth(start.getUTCMonth() - monthsBack);
+
+    const lastDayOfTargetMonth = new Date(
+      Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0),
+    ).getUTCDate();
+
+    start.setUTCDate(Math.min(currentDay, lastDayOfTargetMonth));
+  }
+
+  return {
+    startDate: new Date(start.getTime() - jakartaOffset),
+    endDate: now,
+  };
+}
 
 export const getRevenueBooking = catchAsync(async (req, res, next) => {
-  const pendingCount = await Booking.countDocuments({ status: 'pending' });
-  const confirmedCount = await Booking.countDocuments({ status: 'confirmed' });
-  const cancelledCount = await Booking.countDocuments({ status: 'cancelled' });
-  const finishedCount = await Booking.countDocuments({ status: 'finished' });
+  const { rangeChart: range = '3months', calendarRange } = req.query;
+  const groupFormat = range === 'year' ? '%Y-%m' : '%Y-%m-%d';
 
-  const getRevenue = await Booking.aggregate([
-    { $match: { status: 'confirmed' } },
-    { $group: { _id: null, total: { $sum: '$totalPrice' } } },
+  const now = new Date();
+  let validCalendar = getChartDateRange(range, now);
+
+  if (calendarRange.from && calendarRange.to) {
+    const endDateCalendar = new Date(calendarRange?.to);
+    validCalendar = {
+      startDate: new Date(calendarRange.from),
+      endDate: new Date(
+        endDateCalendar.setUTCDate(endDateCalendar.getUTCDate() + 1),
+      ),
+    };
+  }
+
+  const { startDate, endDate } = validCalendar;
+
+  const [
+    pendingCount,
+    confirmedCount,
+    cancelledCount,
+    finishedCount,
+    getRevenue,
+    totalBooking,
+    getDataPerMonth,
+    guideExistTotals,
+    guideOnGoingTotals,
+  ] = await Promise.all([
+    Booking.countDocuments({ status: 'pending' }),
+    Booking.countDocuments({ status: 'confirmed' }),
+    Booking.countDocuments({ status: 'cancelled' }),
+    Booking.countDocuments({ status: 'finished' }),
+    Booking.aggregate([
+      { $match: { status: 'confirmed' } },
+      { $group: { _id: null, total: { $sum: '$totalPrice' } } },
+    ]),
+    Booking.countDocuments(),
+    Booking.aggregate([
+      {
+        $match: {
+          bookingDate: {
+            $gte: startDate,
+            $lt: endDate,
+          },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: groupFormat,
+              date: '$bookingDate',
+              timezone: 'Asia/Jakarta',
+            },
+          },
+          bookings: { $sum: 1 },
+          confirmedBookings: {
+            $sum: {
+              $cond: [{ $eq: ['$status', 'confirmed'] }, 1, 0],
+            },
+          },
+          revenue: {
+            $sum: {
+              $cond: [
+                { $eq: ['$status', 'confirmed'] },
+                { $ifNull: ['$totalPrice', 0] },
+                0,
+              ],
+            },
+          },
+        },
+      },
+      { $sort: { _id: 1 } },
+      {
+        $project: {
+          _id: 0,
+          date: '$_id',
+          bookings: 1,
+          confirmedBookings: 1,
+          revenue: 1,
+        },
+      },
+    ]),
+    Guide.countDocuments({ statusGuide: { $ne: 'cancelled' } }),
+    Guide.countDocuments({ statusGuide: 'ongoing' }),
   ]);
-
-  const totalBooking = await Booking.countDocuments();
 
   res.status(200).json({
     status: 'sucsess',
@@ -27,6 +140,9 @@ export const getRevenueBooking = catchAsync(async (req, res, next) => {
       finishedBooking: finishedCount || 0,
       revenueBooking: getRevenue[0]?.total || 0,
       totalBooking: totalBooking,
+      getDataPerMonth,
+      guideExistTotals,
+      guideOnGoingTotals,
     },
   });
 });
@@ -173,8 +289,7 @@ export const updateBooking = catchAsync(async (req, res, next) => {
       soldOut: true,
     });
 
-    
-    if (status === 'confirmed') {
+  if (status === 'confirmed') {
     const inviteCode = crypto.randomBytes(8).toString('hex');
     await Promise.all([
       Notification_ConfirmedBooking({

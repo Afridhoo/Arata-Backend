@@ -119,7 +119,14 @@ export const getHistoriesById = catchAsync(async (req, res, next) => {
     return next(new errorApp('Tidak Bisa Mengakses URL Ini', 400));
 
   const getDoc = await Documentation.aggregate([
-    { $match: { _id: handleOneObjMongoose(id) } },
+    {
+      $match: {
+        $or: [
+          { _id: handleOneObjMongoose(id) },
+          { tour: handleOneObjMongoose(id) },
+        ],
+      },
+    },
 
     {
       $lookup: {
