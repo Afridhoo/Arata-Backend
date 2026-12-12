@@ -21,11 +21,15 @@ export const getHistoriesByInviteId = catchAsync(async (req, res, next) => {
     statusDocumentation: 'ongoing',
   });
 
+
+
   if (!getDocExist)
     return next(
       new errorApp('Kode Join Tidak Ada Atau Sudah Tidak Valid Lagi', 401),
     );
 
+
+    
   const getDoc = await Documentation.aggregate([
     { $match: getDocExist },
 

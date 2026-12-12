@@ -239,7 +239,7 @@ export const loginByGoogle = catchAsync(async (req, res, next) => {
           $set: {
             googleId: sub,
             isEmailVerified: true,
-            authProvider: 'local',
+            authProvider: 'google',
           },
         },
       );

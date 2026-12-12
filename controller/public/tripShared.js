@@ -1,6 +1,7 @@
 import catchAsync from '../../helper/catchAsync.js';
 import errorApp from '../../helper/errorQuery.js';
 import { Booking } from '../../models/model_booking.js';
+import { Documentation } from '../../models/model_dokumentation.js';
 import { Tour } from '../../models/model_tour.js';
 import { User } from '../../models/model_user.js';
 
@@ -11,7 +12,18 @@ export const getTripShared = catchAsync(async (req, res, next) => {
 
   const getBooking = await Booking.findOne({
     inviteCode,
+    inviteActive: true,
   });
+
+  const getDocExist = await Documentation.exists({
+    userBookingId: { $in: getBooking._id },
+    statusDocumentation: 'ongoing',
+  });
+
+  if (!getDocExist)
+    return next(
+      new errorApp('Kode Join Tidak Ada Atau Sudah Tidak Valid Lagi', 401),
+    );
 
   const [userInvite, getTourTrip] = await Promise.all([
     User.findById(getBooking.user).select('name photo telphone'),

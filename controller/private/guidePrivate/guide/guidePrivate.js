@@ -359,7 +359,7 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
     await Promise.all([
       Booking.updateMany(
         { user: { $in: userId }, status: 'confirmed' },
-        { status: 'finished', dateFinished: Date.now() },
+        { status: 'finished', dateFinished: Date.now(), inviteActive: false },
       ),
       Documentation.updateOne(
         { tour: tourId, statusDocumentation: 'ongoing' },

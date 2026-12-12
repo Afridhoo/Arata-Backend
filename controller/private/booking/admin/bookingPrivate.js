@@ -5,6 +5,8 @@ import { Booking } from '../../../../models/model_booking.js';
 import crypto from 'crypto';
 import { Tour } from '../../../../models/model_tour.js';
 import { Guide } from '../../../../models/model_guides.js';
+import { User } from '../../../../models/model_user.js';
+import { UserDelayed } from '../../../../models/model_userDelayed.js';
 
 function getChartDateRange(range, now = new Date()) {
   const jakartaOffset = 7 * 60 * 60 * 1000;
@@ -71,11 +73,14 @@ export const getRevenueBooking = catchAsync(async (req, res, next) => {
     getDataPerMonth,
     guideExistTotals,
     guideOnGoingTotals,
+    userValidTotals,
+    userDelayedTotals,
   ] = await Promise.all([
     Booking.countDocuments({ status: 'pending' }),
     Booking.countDocuments({ status: 'confirmed' }),
     Booking.countDocuments({ status: 'cancelled' }),
     Booking.countDocuments({ status: 'finished' }),
+
     Booking.aggregate([
       { $match: { status: 'confirmed' } },
       { $group: { _id: null, total: { $sum: '$totalPrice' } } },
@@ -129,7 +134,11 @@ export const getRevenueBooking = catchAsync(async (req, res, next) => {
     ]),
     Guide.countDocuments({ statusGuide: { $ne: 'cancelled' } }),
     Guide.countDocuments({ statusGuide: 'ongoing' }),
+    User.countDocuments({ role: 'user' }),
+    UserDelayed.countDocuments(),
   ]);
+
+
 
   res.status(200).json({
     status: 'sucsess',
@@ -143,6 +152,8 @@ export const getRevenueBooking = catchAsync(async (req, res, next) => {
       getDataPerMonth,
       guideExistTotals,
       guideOnGoingTotals,
+      userValidTotals,
+      userDelayedTotals,
     },
   });
 });
