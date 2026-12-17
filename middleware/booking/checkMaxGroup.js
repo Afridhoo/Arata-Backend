@@ -1,7 +1,7 @@
-import catchAsync from "../../helper/catchAsync.js";
-import errorApp from "../../helper/errorQuery.js";
-import { Tour } from "../../models/model_tour.js";
-import { User } from "../../models/model_user.js";
+import catchAsync from '../../helper/catchAsync.js';
+import errorApp from '../../helper/errorQuery.js';
+import { Tour } from '../../models/model_tour.js';
+import { User } from '../../models/model_user.js';
 
 export const chekingMaxGroup = catchAsync(async (req, res, next) => {
   const middlewareReq = req.user;
@@ -15,7 +15,7 @@ export const chekingMaxGroup = catchAsync(async (req, res, next) => {
   const { soldOut, isActiveTripTour, slot } = getTour;
 
   if (soldOut || isActiveTripTour)
-    return next(new errorApp('Slot Tour Sudah Penuh'));
+    return next(new errorApp('Slot Tour Sudah Penuh', 400));
 
   if (getUser.isActiveTrip) {
     return next(
@@ -31,4 +31,3 @@ export const chekingMaxGroup = catchAsync(async (req, res, next) => {
 
   next();
 });
-

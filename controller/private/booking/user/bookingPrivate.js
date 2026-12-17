@@ -38,7 +38,10 @@ export const cancelBookingById = catchAsync(async (req, res, next) => {
 
   if (isActiveTripTour)
     return next(
-      new errorApp('Gagal Membatalkan Booking , Booking Ini Sedang Berjalan', 400),
+      new errorApp(
+        'Gagal Membatalkan Booking , Booking Ini Sedang Berjalan',
+        400,
+      ),
     );
 
   if (idUserHit.toString() === userBookingId.toString()) {
@@ -60,7 +63,10 @@ export const cancelBookingById = catchAsync(async (req, res, next) => {
     ]);
 
     if (status === 'confirmed')
-      await Tour.findByIdAndUpdate(tour, { slot: slot + quantity });
+      await Tour.findByIdAndUpdate(tour, {
+        slot: slot + quantity,
+        soldOut: false,
+      });
   }
 
   res.status(200).json({

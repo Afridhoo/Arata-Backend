@@ -285,7 +285,7 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
 
   const removeStats = (val) =>
     val?.map((el) => ({
-      ...el,
+      ...el.toObject({ virtuals: false }),
       dateFinished: null,
       status: 'pending',
     }));
@@ -388,6 +388,7 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
         isActiveTripTour: false,
         isBooking: false,
         soldOut: false,
+        startLocation: { date: null },
         'locations.destination': removeStats(destination),
         'locations.hotel': removeStats(hotel),
         slot: maxGroupSize,

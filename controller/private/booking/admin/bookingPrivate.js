@@ -138,8 +138,6 @@ export const getRevenueBooking = catchAsync(async (req, res, next) => {
     UserDelayed.countDocuments(),
   ]);
 
-
-
   res.status(200).json({
     status: 'sucsess',
     data: {
@@ -287,6 +285,13 @@ export const updateBooking = catchAsync(async (req, res, next) => {
     ?.filter((el) => el.status === 'confirmed')
     ?.reduce((acc, cur) => acc + cur.quantity, 0);
   const totalsAllBooking = getAllQty + quantity;
+
+  if (totalsAllBooking >= 15 && status === 'confirmed') {
+    await Tour.findByIdAndUpdate(tourId, {
+      soldOut: true,
+      isActiveTripTour: true,
+    });
+  }
 
   if (totalsAllBooking > maxGroupSize)
     return next(

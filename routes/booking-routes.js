@@ -36,5 +36,5 @@ bookingRouter
 
 bookingRouter
   .route('/:id')
-  .patch(accsess('admin'), updateBooking)
+  .patch(accsess('admin'),chekingMaxGroup, updateBooking)
   .get(accsess('user', 'admin'), oneBookingMe);

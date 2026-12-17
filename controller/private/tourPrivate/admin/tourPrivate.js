@@ -132,7 +132,7 @@ export const getToursBooking = catchAsync(async (req, res, next) => {
   const { limit, guideAssigned, guideReady, date, booking, name } =
     req.query || {};
 
-  const match = {};
+  const match = { isActiveTripTour: true };
   const sorts = {};
 
   const checkDate = date === 'dateNotExist';
