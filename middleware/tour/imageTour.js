@@ -1,10 +1,5 @@
 import catchAsync from '../../helper/catchAsync.js';
 import { streamUpload } from '../../helper/cloudinary.js';
-import crypto from 'crypto';
-import { User } from '../../models/model_user.js';
-import { SendEmail } from '../../Api/Email/SendEmail.js';
-import errorApp from '../../helper/errorQuery.js';
-import { HashToken } from '../../helper/hashHelper.js';
 
 export const convertImage = catchAsync(async (req, res, next) => {
   const files = req.files;
@@ -14,25 +9,7 @@ export const convertImage = catchAsync(async (req, res, next) => {
   const userPrivateId = JSON.parse(req.body.userPrivateId);
 
   if (req.body.isPrivate === 'true' && userPrivateId) {
-    const token = crypto.randomInt(100000, 1000000);
-    req.body.privateCode = HashToken(String(token));
     req.body.userPrivateId = userPrivateId;
-
-    const getUser = await User.find({ _id: { $in: userPrivateId } });
-
-    if (getUser.length !== userPrivateId.length)
-      return next(new errorApp(404, 'Id User Join Tidak Ditemukan'));
-
-    await Promise.all([
-      getUser?.map((x) =>
-        SendEmail({
-          name: x.name,
-          toEmail: x.email,
-          OTP: token,
-          typeMesssage: 'privateTourCode',
-        }),
-      ),
-    ]);
   }
 
   const handlePromise = async (value) =>
@@ -76,7 +53,11 @@ export const convertImgUpdate = catchAsync(async (req, res, next) => {
 
   const locationsUpdate = req.body.locationUpdate;
   const soldOut = req.body.soldOut;
+  const userPrivateId = JSON.parse(req.body.userPrivateId);
 
+  if (req.body.isPrivate === 'true' && userPrivateId) {
+    req.body.userPrivateId = userPrivateId;
+  }
   if (soldOut) req.body.soldOut = JSON.parse(soldOut);
 
   const handlePromise = async (value) =>

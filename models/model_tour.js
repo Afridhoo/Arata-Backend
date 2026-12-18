@@ -51,11 +51,12 @@ const tourSchema = new mongoose.Schema(
       default: false,
     },
 
-    privateCode: {
-      type: String,
-      unique: true,
-    },
-    userPrivateId: [String],
+    userPrivateId: [
+      {
+        type: mongoose.Schema.ObjectId,
+        ref: 'User',
+      },
+    ],
 
     isBooking: {
       type: Boolean,

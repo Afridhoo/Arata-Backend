@@ -8,6 +8,7 @@ import { handleSorts } from '../controller_handler.js';
 import { checkTokenIsValid } from '../../helper/tokenHelper.js';
 import { CategoriesTour } from '../../models/model_categories.js';
 import { Favorite } from '../../models/model_favorite.js';
+import errorApp from '../../helper/errorQuery.js';
 
 export const getTourHomePage = catchAsync(async (req, res, next) => {
   const [getGuide, getTour] = await Promise.all([
@@ -142,6 +143,16 @@ export const getTourHomePage = catchAsync(async (req, res, next) => {
 export const getOneTour = catchAsync(async (req, res, next) => {
   const { id } = req.params;
 
+  const check = await Tour.exists({ _id: id, isPrivate: true });
+
+  if (check)
+    return next(
+      new errorApp(
+        "TourPrivate",
+        400,
+      ),
+    );
+
   const getTour = await Tour.aggregate([
     { $match: { _id: new mongoose.Types.ObjectId(id) } },
 
@@ -275,45 +286,6 @@ export const getOneTour = catchAsync(async (req, res, next) => {
       },
     },
 
-    {
-      $lookup: {
-        from: 'guides',
-        let: { idTour: '$_id' },
-        pipeline: [
-          {
-            $match: {
-              $expr: { $eq: ['$$idTour', '$tour'] },
-            },
-          },
-          {
-            $lookup: {
-              from: 'users',
-              localField: 'guides',
-              foreignField: '_id',
-              as: 'guideIdentity',
-            },
-          },
-          { $unwind: '$guideIdentity' },
-          {
-            $project: {
-              'guideIdentity.name': 1,
-              'guideIdentity.email': 1,
-              'guideIdentity.telphone': 1,
-              'guideIdentity.photo': 1,
-              dateAssigned: 1,
-              _id: 1,
-              skillGuide: 1,
-              ratingsAverage: 1,
-              ratingsQuantity: 1,
-              finishedHandle: 1,
-              assignedAt: 1,
-            },
-          },
-        ],
-        as: 'guide',
-      },
-    },
-
     { $unset: ['getCategories', 'categoriesListLocations'] },
   ]);
 
@@ -324,7 +296,7 @@ export const getOneTour = catchAsync(async (req, res, next) => {
 });
 
 export const getAllTour = catchAsync(async (req, res, next) => {
-  const match = { };
+  const match = {};
   const sort = {};
 
   const { categoriesHotel, categoriesDest, price, limit, name, booking } =

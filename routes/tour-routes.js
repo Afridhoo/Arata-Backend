@@ -32,6 +32,7 @@ import {
 } from '../middleware/tour/imageTour.js';
 import { insertLatlng } from '../middleware/coordinates/insertLatLng.js';
 import { accsess, protect } from '../middleware/auth/authorization.js';
+import { GetTourPrivate } from '../controller/private/tourPrivate/user/tourPrivate.js';
 
 export const RouteRouter = express.Router();
 
@@ -108,6 +109,12 @@ RouteRouter.route('/getTourActiveTrip').get(
   protect,
   accsess('admin'),
   getIsActiveTourTrip,
+);
+
+RouteRouter.route('/getTourPrivate').get(
+  protect,
+  accsess('user', 'admin'),
+  GetTourPrivate,
 );
 
 RouteRouter.route('/:id')

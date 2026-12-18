@@ -10,7 +10,10 @@ import { Tour } from '../models/model_tour.js';
 import { guideReview } from '../models/model_guideReview.js';
 import { Favorite } from '../models/model_favorite.js';
 import { GuideHistory } from '../models/model_guideHistory.js';
-
+import {
+  handleObjMongoose,
+  handleOneObjMongoose,
+} from '../helper/handlerObjMongoose.js';
 
 export const convertImageUser = catchAsync(async (req, res, next) => {
   const file = req.file;
@@ -81,9 +84,21 @@ export const getStatsMe = catchAsync(async (req, res, next) => {
 });
 
 export const findUserBy = catchAsync(async (req, res, next) => {
-  const { searchValue, role, page } = req.query || {};
+  const {
+    searchValue,
+    role,
+    page,
+    _idArr = [],
+    
+  } = req.query || {};
 
-  const regex = {};
+  const regex =  {};
+  const userPrivate = {};
+
+  if (_idArr.length > 0) {
+    const getData = await User.find({ _id: { $in: _idArr } });
+    userPrivate.data = getData;
+  }
 
   if (searchValue) {
     const optionsRegex = { $regex: searchValue, $options: 'i' };
@@ -91,24 +106,20 @@ export const findUserBy = catchAsync(async (req, res, next) => {
   }
 
   if (role) regex.role = { $regex: role, $options: 'i' };
-
   const pages = Math.max(Number(page) || 1, 1);
   const limits = 10;
 
   const user = await User.aggregate([
     { $match: regex },
-
     { $sort: { createAt: -1 } },
     { $skip: (pages - 1) * limits },
     { $limit: limits },
   ]);
 
-  if (user.length === 0)
-    return next(new errorApp('User Tidak Di Temukan', 404));
-
   res.status(200).json({
     status: 'sucsess',
-    data: user,
+    data: user ,
+    userPrivate: Object.keys(userPrivate).length > 0 ? userPrivate : [],
   });
 });
 
@@ -327,4 +338,3 @@ export const getUserAndBooking = catchAsync(async (req, res, next) => {
     data: getUser,
   });
 });
-

@@ -279,7 +279,7 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
     Booking.find({ user: { $in: userId }, status: 'confirmed' }),
   ]);
 
-  const { name, locations, maxGroupSize } = getTour;
+  const { name, locations, maxGroupSize, startLocation } = getTour;
   const { destination, hotel } = locations;
   const concatVal = [...destination, ...hotel];
 
@@ -388,7 +388,7 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
         isActiveTripTour: false,
         isBooking: false,
         soldOut: false,
-        startLocation: { date: null },
+        startLocation: { ...startLocation, date: null },
         'locations.destination': removeStats(destination),
         'locations.hotel': removeStats(hotel),
         slot: maxGroupSize,
