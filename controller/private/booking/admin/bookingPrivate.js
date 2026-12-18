@@ -279,19 +279,14 @@ export const updateBooking = catchAsync(async (req, res, next) => {
   ]);
 
   const { quantity, user, payment, bookingDate } = getBookingUpdate;
-  const { booking, maxGroupSize, name, slot } = getTour;
+  const { booking, maxGroupSize, name, slot, soldOut } = getTour;
+
+  if (soldOut) return next(new errorApp('Slot Tour Sudah Penuh', 400));
 
   const getAllQty = booking
     ?.filter((el) => el.status === 'confirmed')
     ?.reduce((acc, cur) => acc + cur.quantity, 0);
   const totalsAllBooking = getAllQty + quantity;
-
-  if (totalsAllBooking >= 15 && status === 'confirmed') {
-    await Tour.findByIdAndUpdate(tourId, {
-      soldOut: true,
-      isActiveTripTour: true,
-    });
-  }
 
   if (totalsAllBooking > maxGroupSize)
     return next(
@@ -299,6 +294,14 @@ export const updateBooking = catchAsync(async (req, res, next) => {
         'Jumlah Pesanan Melebihi Batas,Booking Tidak Bisa Di Konfirmasi',
       ),
     );
+
+  if (quantity >= 15 && status === 'confirmed') {
+    await Tour.findByIdAndUpdate(tourId, {
+      soldOut: true,
+      isActiveTripTour: true,
+    });
+  }
+
 
   if (totalsAllBooking === maxGroupSize)
     await Tour.findByIdAndUpdate(tourId, {

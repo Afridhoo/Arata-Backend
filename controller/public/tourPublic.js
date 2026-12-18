@@ -324,23 +324,11 @@ export const getOneTour = catchAsync(async (req, res, next) => {
 });
 
 export const getAllTour = catchAsync(async (req, res, next) => {
-  const match = {};
+  const match = { };
   const sort = {};
 
-  const {
-    categoriesHotel,
-    categoriesDest,
-    price,
-    limit,
-    name,
-    booking,
-    tourStatus,
-  } = req.query || {};
-
-  if (tourStatus) {
-    const validate = tourStatus === 'active' ? true : false;
-    match.isActiveTour = validate;
-  }
+  const { categoriesHotel, categoriesDest, price, limit, name, booking } =
+    req.query || {};
 
   if (booking) handleSorts({ value: booking, key: 'bookedCount', sorts: sort });
   if (name) match.name = { $regex: name, $options: 'i' };

@@ -12,6 +12,8 @@ export const chekingMaxGroup = catchAsync(async (req, res, next) => {
     await User.findById(middlewareReq._id),
   ]);
 
+  
+
   const { soldOut, isActiveTripTour, slot } = getTour;
 
   if (soldOut || isActiveTripTour)

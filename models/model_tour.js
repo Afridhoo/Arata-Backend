@@ -46,10 +46,16 @@ const tourSchema = new mongoose.Schema(
       },
     },
 
-    isActiveTour: {
+    isPrivate: {
       type: Boolean,
-      default: true,
+      default: false,
     },
+
+    privateCode: {
+      type: String,
+      unique: true,
+    },
+    userPrivateId: [String],
 
     isBooking: {
       type: Boolean,

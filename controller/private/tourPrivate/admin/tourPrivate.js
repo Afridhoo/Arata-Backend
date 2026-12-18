@@ -557,15 +557,10 @@ export const deleteTour = catchAsync(async (req, res, next) => {
     tour: handleOneObjMongoose(idTour),
   });
 
-  if (getBooking >= 1) await Tour.findByIdAndUpdate(idTour, { soldOut: true });
-  if (getBooking <= 0)
-    await Tour.findByIdAndUpdate(idTour, { isActiveTour: false });
+  await Tour.findByIdAndUpdate(idTour, { soldOut: true });
 
   res.status(200).json({
     status: 'sucsess',
-    message:
-      getBooking >= 1
-        ? 'Status Tour Sudah Di Ubah Menjadi Sold Out'
-        : 'Status Tour Sudah Tidak Aktif Lagi Untuk Sementara Sampai Admin Mengaktifkannya Kembali',
+    message: 'Status Tour Sudah Di Ubah Menjadi Sold Out',
   });
 });
