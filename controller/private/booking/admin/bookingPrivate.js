@@ -13,6 +13,7 @@ import { User } from '../../../../models/model_user.js';
 import { UserDelayed } from '../../../../models/model_userDelayed.js';
 import { formatDate } from '../../../../helper/convertDate.js';
 import { SendEmailTrip } from '../../../../Api/Email/SendEmail.js';
+import { handleObjMongoose } from '../../../../helper/handlerObjMongoose.js';
 
 function getChartDateRange(range, now = new Date()) {
   const jakartaOffset = 7 * 60 * 60 * 1000;
@@ -291,7 +292,17 @@ export const updateBooking = catchAsync(async (req, res, next) => {
     bookingDate,
     status: statusBooking,
   } = getBookingUpdate;
-  const { booking, maxGroupSize, name, slot, soldOut } = getTour;
+  const {
+    booking,
+    maxGroupSize,
+    name,
+    slot,
+    soldOut,
+    isPrivate,
+    userPrivateId,
+  } = getTour;
+
+ 
 
   const getAllQty = booking
     ?.filter((el) => el.status === 'confirmed')
@@ -366,6 +377,7 @@ export const updateBooking = catchAsync(async (req, res, next) => {
     if (soldOut) return next(new errorApp('Slot Tour Sudah Penuh', 400));
 
     const inviteCode = crypto.randomBytes(8).toString('hex');
+
     await Promise.all([
       Notification_ConfirmedBooking({
         bookingId,
@@ -385,6 +397,9 @@ export const updateBooking = catchAsync(async (req, res, next) => {
         confirmAt: Date.now(),
         inviteActive: true,
         inviteCode,
+        privateBooking:
+          isPrivate &&
+          userPrivateId?.some((s) => s?.toString() === user?.toString()),
       }),
     ]);
   }
