@@ -5,12 +5,13 @@ import { Tour } from '../../../../models/model_tour.js';
 import { User } from '../../../../models/model_user.js';
 import errorApp from '../../../../helper/errorQuery.js';
 import { Notification_CancelBooking_User } from '../../../../helper/handlerNotification.js';
+import { formatDate } from '../../../../helper/convertDate.js';
 
 export const getUserBooking = catchAsync(async (req, res, next) => {
   const middlewareReq = req.user;
 
   const bookings = await Booking.find({ user: middlewareReq })
-    .populate('tour', 'name  price imageCover summary')
+    .populate('tour', 'name  price imageCover summary dateOptions')
     .populate('review')
     .populate('documentation', '_id -userBookingId');
 
@@ -34,7 +35,15 @@ export const cancelBookingById = catchAsync(async (req, res, next) => {
     _id: idBooking,
     bookingDate,
   } = getBooking;
-  const { slot, name, isActiveTripTour } = tour;
+  const { name, isActiveTripTour } = tour;
+
+  if (status === 'confirmed')
+    return next(
+      new errorApp(
+        'Tidak Bisa Membatalkan Booking ini , Sudah Dikonfirmasi. Silahkan Hubungi Admin Untuk Pembatalan',
+        400,
+      ),
+    );
 
   if (isActiveTripTour)
     return next(
@@ -44,7 +53,10 @@ export const cancelBookingById = catchAsync(async (req, res, next) => {
       ),
     );
 
-  if (idUserHit.toString() === userBookingId.toString()) {
+  if (
+    idUserHit.toString() === userBookingId.toString() &&
+    status === 'pending'
+  ) {
     await Promise.all([
       Booking.findByIdAndUpdate(id, {
         status: 'cancelled',
@@ -56,17 +68,12 @@ export const cancelBookingById = catchAsync(async (req, res, next) => {
       Notification_CancelBooking_User({
         idBooking,
         idUserHit,
-        bookingDate,
+        bookingDate: formatDate(bookingDate),
         name,
         quantity,
+        dateNow: formatDate(Date.now()),
       }),
     ]);
-
-    if (status === 'confirmed')
-      await Tour.findByIdAndUpdate(tour, {
-        slot: slot + quantity,
-        soldOut: false,
-      });
   }
 
   res.status(200).json({
@@ -125,4 +132,25 @@ export const oneBookingMe = catchAsync(async (req, res, next) => {
     status: 'sucsess',
     data: getBooking?.[0],
   });
+});
+
+export const postBookingMe = catchAsync(async (req, res, next) => {
+  const middlewareReq = req.user;
+  const { tour, payment, dateSelected, quantity } = req.body;
+
+  const getTour = await Tour.findById(tour);
+  if (!getTour) return next(new errorApp('Data Tour Tidak Ditemukan', 404));
+
+  const { _id, price, isPrivate } = getTour;
+  await Booking.create({
+    tour: _id,
+    user: middlewareReq._id,
+    totalPrice: price * quantity,
+    privateBooking: isPrivate,
+    dateSelected,
+    quantity,
+    payment,
+  });
+
+  res.status(204).send();
 });

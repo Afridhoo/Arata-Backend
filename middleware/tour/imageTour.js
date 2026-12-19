@@ -6,10 +6,15 @@ export const convertImage = catchAsync(async (req, res, next) => {
 
   const locations = JSON.parse(req.body.locations);
   const startLocation = JSON.parse(req.body.startLocation);
-  const userPrivateId = JSON.parse(req.body.userPrivateId);
 
-  if (req.body.isPrivate === 'true' && userPrivateId) {
+  if (req.body.isPrivate === 'true') {
+    const userPrivateId = JSON.parse(req.body.userPrivateId);
     req.body.userPrivateId = userPrivateId;
+  }
+
+  if (req.body.isPrivate === 'false') {
+    const dateOptions = JSON.parse(req.body.dateOptions);
+    req.body.dateOptions = dateOptions;
   }
 
   const handlePromise = async (value) =>
@@ -53,11 +58,17 @@ export const convertImgUpdate = catchAsync(async (req, res, next) => {
 
   const locationsUpdate = req.body.locationUpdate;
   const soldOut = req.body.soldOut;
-  const userPrivateId = JSON.parse(req.body.userPrivateId);
 
-  if (req.body.isPrivate === 'true' && userPrivateId) {
+  if (req.body.isPrivate === 'true') {
+    const userPrivateId = JSON.parse(req.body.userPrivateId);
     req.body.userPrivateId = userPrivateId;
   }
+
+  if (req.body.isPrivate === 'false') {
+    const dateOptions = JSON.parse(req.body.dateOptions);
+    req.body.dateOptions = dateOptions;
+  }
+
   if (soldOut) req.body.soldOut = JSON.parse(soldOut);
 
   const handlePromise = async (value) =>
@@ -91,9 +102,11 @@ export const convertImgUpdate = catchAsync(async (req, res, next) => {
       };
 
       req.body.locations = formatLocations;
+  
+
     }
     if (files.imageCover) req.body.imageCover = imgCover[0].secure_url;
   }
-
+  
   next();
 });

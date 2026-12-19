@@ -65,6 +65,8 @@ export const getIsActiveTourTrip = catchAsync(async (req, res, next) => {
     },
   ]);
 
+
+
   res.status(200).json({
     status: 'sucsess',
     data: tour,
@@ -293,6 +295,7 @@ export const getOneToursBooking = catchAsync(async (req, res, next) => {
                 ],
               },
             },
+
           },
 
           {
@@ -303,6 +306,7 @@ export const getOneToursBooking = catchAsync(async (req, res, next) => {
               as: 'userInfo',
             },
           },
+          
           { $unwind: '$userInfo' },
           {
             $project: {
@@ -320,6 +324,7 @@ export const getOneToursBooking = catchAsync(async (req, res, next) => {
         as: 'guideAssigned',
       },
     },
+
     {
       $lookup: {
         from: 'guides',

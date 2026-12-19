@@ -15,13 +15,21 @@ const bookingSchema = new mongoose.Schema(
     totalPrice: {
       type: Number,
     },
+
+    privateBooking: {
+      type: Boolean,
+      default: false,
+    },
+
+    dateSelected: mongoose.Schema.ObjectId,
+
     quantity: {
       type: Number,
       required: [true, 'quantity still empty'],
     },
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'finished', 'cancelled'],
+      enum: ['pending', 'confirmed', 'finished', 'cancelled', 'ongoing'],
       default: 'pending',
     },
 

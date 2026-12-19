@@ -34,7 +34,7 @@ const reviewSchema = new mongoose.Schema(
     userJoined: {
       type: mongoose.Schema.ObjectId,
       ref: 'User',
-      required: [true, 'user still empty'],
+      
     },
 
     ratingType: {

@@ -48,11 +48,12 @@ export async function Notification_CancelBooking_User({
   bookingDate,
   name,
   quantity,
+  dateNow
 }) {
   const formatNotif = {
     booking: idBooking,
     user: idUserHit,
-    message: `Pesanan Tour Anda Yang Di Pesan Pada Tanggal ${bookingDate} Dengan Nama ${name} Dengan Jumlah Pesanan ${quantity} Berhasil Anda Batalkan Pada Tanggal `,
+    message: `Pesanan Tour Anda Yang Di Pesan Pada Tanggal ${bookingDate} Dengan Nama ${name} Dengan Jumlah Pesanan ${quantity} Berhasil Anda Batalkan Pada Tanggal ${dateNow}`,
   };
 
   return await Notification.create(formatNotif);
@@ -69,7 +70,7 @@ export async function Notification_ConfirmedBooking({
   const formatNotif = {
     booking: bookingId,
     user: userId,
-    message: `Booking Yang Di Pesan Pada Tanggal ${bookingDate} Dengan Nama Tour ${name} Pembayaran ${payment}, Sudah Di Konfirmasi , Dengan Total Pesanan ${quantity} Orang `,
+    message: `Booking Yang Di Pesan Pada Tanggal ${ bookingDate} Dengan Nama Tour ${name} Pembayaran ${payment}, Sudah Di Konfirmasi , Dengan Total Pesanan ${quantity} Orang `,
   };
 
   return Notification.create(formatNotif);

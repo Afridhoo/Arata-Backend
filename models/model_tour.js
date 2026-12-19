@@ -83,6 +83,15 @@ const tourSchema = new mongoose.Schema(
       select: false,
     },
 
+    dateOptions: [
+      {
+        date: {
+          from: { type: Date },
+          to: { type: Date },
+        },
+      },
+    ],
+
     isActiveTripTour: {
       type: Boolean,
       default: false,

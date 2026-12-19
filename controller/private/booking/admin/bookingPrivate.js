@@ -1,12 +1,18 @@
 import catchAsync from '../../../../helper/catchAsync.js';
 import errorApp from '../../../../helper/errorQuery.js';
-import { Notification_ConfirmedBooking } from '../../../../helper/handlerNotification.js';
+import {
+  Notification_CancelBooking_User,
+  Notification_ConfirmedBooking,
+} from '../../../../helper/handlerNotification.js';
 import { Booking } from '../../../../models/model_booking.js';
 import crypto from 'crypto';
+
 import { Tour } from '../../../../models/model_tour.js';
 import { Guide } from '../../../../models/model_guides.js';
 import { User } from '../../../../models/model_user.js';
 import { UserDelayed } from '../../../../models/model_userDelayed.js';
+import { formatDate } from '../../../../helper/convertDate.js';
+import { SendEmailTrip } from '../../../../Api/Email/SendEmail.js';
 
 function getChartDateRange(range, now = new Date()) {
   const jakartaOffset = 7 * 60 * 60 * 1000;
@@ -278,43 +284,93 @@ export const updateBooking = catchAsync(async (req, res, next) => {
     await Tour.findById(tourId).populate('booking'),
   ]);
 
-  const { quantity, user, payment, bookingDate } = getBookingUpdate;
+  const {
+    quantity,
+    user,
+    payment,
+    bookingDate,
+    status: statusBooking,
+  } = getBookingUpdate;
   const { booking, maxGroupSize, name, slot, soldOut } = getTour;
-
-  if (soldOut) return next(new errorApp('Slot Tour Sudah Penuh', 400));
 
   const getAllQty = booking
     ?.filter((el) => el.status === 'confirmed')
     ?.reduce((acc, cur) => acc + cur.quantity, 0);
-  const totalsAllBooking = getAllQty + quantity;
 
-  if (totalsAllBooking > maxGroupSize)
+  if (statusBooking === 'ongoing' || statusBooking === 'finished')
     return next(
       new errorApp(
-        'Jumlah Pesanan Melebihi Batas,Booking Tidak Bisa Di Konfirmasi',
+        'Tidak Bisa Membatalkan Booking Ini , status sudah finish atau sedang berjalan',
+        400,
       ),
     );
 
-  if (quantity >= 15 && status === 'confirmed') {
-    await Tour.findByIdAndUpdate(tourId, {
-      soldOut: true,
-      isActiveTripTour: true,
-    });
+  if (status === 'cancelled' && statusBooking !== 'cancelled') {
+    if (statusBooking === 'confirmed') {
+      const convertBookingDate = formatDate(bookingDate);
+      const convertDateNow = formatDate(Date.now());
+
+      const getUser = await User.findById(user);
+      const { name, email } = getUser;
+
+      await Promise.all([
+        SendEmailTrip({
+          typeMesssage: 'cancelled',
+          name,
+          toEmail: email,
+          bookingDate: convertBookingDate,
+          quantity,
+          dateNow: convertDateNow,
+        }),
+        Notification_CancelBooking_User({
+          idUserHit: user,
+          idBooking: bookingId,
+          bookingDate: convertBookingDate,
+          name,
+          quantity,
+          dateNow: convertDateNow,
+        }),
+
+        Tour.findByIdAndUpdate(tourId, {
+          slot: slot + quantity,
+          isBooking: getAllQty > 0,
+          soldOut: false,
+        }),
+        Booking.findByIdAndUpdate(bookingId, {
+          status: 'cancelled',
+          confirmAt: null,
+          cancelAt: Date.now(),
+          inviteActive: false,
+          inviteCode: null,
+          userJoined: [],
+        }),
+      ]);
+    }
   }
 
+  if (status === 'confirmed' && statusBooking !== 'confirmed') {
+    const totalsAllBooking = getAllQty + quantity;
 
-  if (totalsAllBooking === maxGroupSize)
-    await Tour.findByIdAndUpdate(tourId, {
-      soldOut: true,
-    });
+    if (totalsAllBooking > maxGroupSize)
+      return next(
+        new errorApp(
+          'Jumlah Pesanan Melebihi Batas,Booking Tidak Bisa Di Konfirmasi',
+        ),
+      );
 
-  if (status === 'confirmed') {
+    if (totalsAllBooking === maxGroupSize)
+      await Tour.findByIdAndUpdate(tourId, {
+        soldOut: true,
+      });
+
+    if (soldOut) return next(new errorApp('Slot Tour Sudah Penuh', 400));
+
     const inviteCode = crypto.randomBytes(8).toString('hex');
     await Promise.all([
       Notification_ConfirmedBooking({
         bookingId,
         userId: user,
-        bookingDate,
+        bookingDate: formatDate(bookingDate),
         name,
         payment,
         quantity,
@@ -325,7 +381,7 @@ export const updateBooking = catchAsync(async (req, res, next) => {
         isBooking: true,
       }),
       Booking.findByIdAndUpdate(bookingId, {
-        status: status,
+        status: 'confirmed',
         confirmAt: Date.now(),
         inviteActive: true,
         inviteCode,

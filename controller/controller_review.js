@@ -31,11 +31,17 @@ export const PostOrEditReviewShared = catchAsync(async (req, res, next) => {
 
   const checkBooking = await Booking.exists({
     _id: booking,
+    inviteActive: true,
     userJoined: middlewareReq._id,
   });
 
   if (!checkBooking)
-    return next(new errorApp(' Booking Tidak Di Temukan', 404));
+    return next(
+      new errorApp(
+        'Booking Tidak Di Temukan Atau Shared Sudah Dinonaktifkan Teman Anda',
+        404,
+      ),
+    );
 
   const getReviewIsReady = await Review.exists({
     userJoined: middlewareReq._id,
