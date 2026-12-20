@@ -23,6 +23,7 @@ bookingRouter
   .route('/')
   .get(accsess('admin'), getAllValueBooking)
   .post(accsess('user', 'admin'), insertParams, chekingMaxGroup, postBookingMe);
+  
 bookingRouter.route('/getRevenue').get(accsess('admin'), getRevenueBooking);
 bookingRouter.route('/meBooking').get(accsess('user', 'admin'), getUserBooking);
 bookingRouter

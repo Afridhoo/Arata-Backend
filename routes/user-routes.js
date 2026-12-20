@@ -7,7 +7,6 @@ import {
   getTrip,
   getUserAndBooking,
   getAccountMe,
-
 } from '../controller/controller_user.js';
 
 import {
@@ -23,6 +22,10 @@ import {
 import { uploadImageUser } from '../helper/multer.js';
 import { accsess, protect } from '../middleware/auth/authorization.js';
 import { getTripShared } from '../controller/public/tripShared.js';
+import {
+  getLocationAddress,
+  getLocationAddressReverseGeocoding,
+} from '../Api/ApiGeoapify.js';
 
 export const userRouter = express.Router();
 userRouter.route('/signup').post(otpAuthRegister);
@@ -45,6 +48,14 @@ userRouter
   .patch(uploadImageUser, convertImageUser, updateUser);
 
 userRouter.route('/getUser').get(accsess('admin'), findUserBy);
+
+userRouter
+  .route('/searchLocationMe')
+  .get(accsess('user', 'admin'), getLocationAddress);
+
+userRouter
+  .route('/getLocationMeReverseGeocoding')
+  .get(accsess('user', 'admin'), getLocationAddressReverseGeocoding);
 
 userRouter.route('/getTripMe').get(accsess('user', 'admin'), getTrip);
 

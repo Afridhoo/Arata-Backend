@@ -21,6 +21,7 @@ import { categoriesRouter } from './routes/categories-routes.js';
 import cookieParser from 'cookie-parser';
 import { documentationRouter } from './routes/histories-routes.js';
 import { userJoinedDelayedRouter } from './routes/userJoinedDelayed-routes.js';
+import { addressRouter } from './routes/address-routes.js';
 
 export const app = express();
 
@@ -62,6 +63,7 @@ app.set('query parser', 'extended');
 app.use('/api/v1/tours', RouteRouter);
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/review', reviewRouter);
+app.use('/api/v1/address', addressRouter);
 app.use('/api/v1/notification', notificationRouter);
 app.use('/api/v1/guide', guideRouter);
 app.use('/api/v1/guideHistories', guideHistoriesRouter);

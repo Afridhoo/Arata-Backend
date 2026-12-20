@@ -1,4 +1,5 @@
 import catchAsync from '../helper/catchAsync.js';
+import errorApp from '../helper/errorQuery.js';
 
 export const getTourDestination = catchAsync(async (req, res, next) => {
   const lat = req.lat;
@@ -32,3 +33,38 @@ export const getTourDestination = catchAsync(async (req, res, next) => {
     data,
   });
 });
+
+export const getLocationAddress = catchAsync(async (req, res, next) => {
+  const { search } = req.query;
+  const apikey = process.env.GEOAPIFY_API;
+
+  const response = await fetch(
+    `https://api.geoapify.com/v1/geocode/autocomplete?text=${search}&type=locality&filter=countrycode:id&lang=id&limit=5&apiKey=${apikey}`,
+  );
+
+  if (!response.ok) return next(new errorApp(response.text), response.status);
+  const data = await response.json();
+
+  res.status(200).json({
+    status: 'sucsess',
+    data: data?.features,
+  });
+});
+export const getLocationAddressReverseGeocoding = catchAsync(
+  async (req, res, next) => {
+    const { lat, lng } = req.query;
+    const apikey = process.env.GEOAPIFY_API;
+
+    const response = await fetch(
+      `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lng}&lang=id&apiKey=${apikey}`,
+    );
+
+    if (!response.ok) return next(new errorApp(response.text), response.status);
+    const data = await response.json();
+
+    res.status(200).json({
+      status: 'sucsess',
+      data: data?.features?.[0]?.properties,
+    });
+  },
+);

@@ -57,19 +57,21 @@ export const convertImgUpdate = catchAsync(async (req, res, next) => {
   const files = req.files;
 
   const locationsUpdate = req.body.locationUpdate;
-  const soldOut = req.body.soldOut;
 
-  if (req.body.isPrivate === 'true') {
+  if (req.body.isPrivate === 'true' && req.body.userPrivateId) {
     const userPrivateId = JSON.parse(req.body.userPrivateId);
     req.body.userPrivateId = userPrivateId;
   }
 
-  if (req.body.isPrivate === 'false') {
+  if (req.body.isPrivate === 'false' && req.body.dateOptions) {
     const dateOptions = JSON.parse(req.body.dateOptions);
     req.body.dateOptions = dateOptions;
   }
 
-  if (soldOut) req.body.soldOut = JSON.parse(soldOut);
+  if (req.body.soldOut) {
+    const soldOut = req.body.soldOut;
+    req.body.soldOut = JSON.parse(soldOut);
+  }
 
   const handlePromise = async (value) =>
     files?.[value] &&
@@ -102,11 +104,9 @@ export const convertImgUpdate = catchAsync(async (req, res, next) => {
       };
 
       req.body.locations = formatLocations;
-  
-
     }
     if (files.imageCover) req.body.imageCover = imgCover[0].secure_url;
   }
-  
+
   next();
 });
