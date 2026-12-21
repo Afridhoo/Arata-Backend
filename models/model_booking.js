@@ -22,6 +22,11 @@ const bookingSchema = new mongoose.Schema(
     },
 
     dateSelected: mongoose.Schema.ObjectId,
+    addressSelected: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'Address',
+      required: [true, 'Alamat Wajib Diisi'],
+    },
 
     quantity: {
       type: Number,

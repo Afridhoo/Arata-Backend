@@ -47,6 +47,18 @@ export const PostAddress = catchAsync(async (req, res, next) => {
   }
 
   if (!_id) {
+    const checkCount = await Address.countDocuments({
+      user: middlewareReq._id,
+    });
+    
+    if (checkCount >= 3)
+      return next(
+        new errorApp(
+          'Tidak Bisa Menambahkan Alamat Baru , Maximal 3 Alamat',
+          400,
+        ),
+      );
+
     await Address.create({
       postCode,
       county,

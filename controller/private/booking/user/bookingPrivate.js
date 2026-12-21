@@ -13,7 +13,8 @@ export const getUserBooking = catchAsync(async (req, res, next) => {
   const bookings = await Booking.find({ user: middlewareReq })
     .populate('tour', 'name  price imageCover summary dateOptions')
     .populate('review')
-    .populate('documentation', '_id -userBookingId');
+    .populate('documentation', '_id -userBookingId')
+    .populate('addressSelected');
 
   res.status(200).json({
     status: 'Sucsess',
@@ -136,7 +137,7 @@ export const oneBookingMe = catchAsync(async (req, res, next) => {
 
 export const postBookingMe = catchAsync(async (req, res, next) => {
   const middlewareReq = req.user;
-  const { tour, payment, dateSelected, quantity } = req.body;
+  const { tour, payment, dateSelected, quantity, locationSelected } = req.body;
 
   const getTour = await Tour.findById(tour);
   if (!getTour) return next(new errorApp('Data Tour Tidak Ditemukan', 404));
@@ -150,6 +151,7 @@ export const postBookingMe = catchAsync(async (req, res, next) => {
     dateSelected,
     quantity,
     payment,
+    addressSelected: locationSelected,
   });
 
   res.status(204).send();

@@ -302,8 +302,6 @@ export const updateBooking = catchAsync(async (req, res, next) => {
     userPrivateId,
   } = getTour;
 
- 
-
   const getAllQty = booking
     ?.filter((el) => el.status === 'confirmed')
     ?.reduce((acc, cur) => acc + cur.quantity, 0);
@@ -325,6 +323,7 @@ export const updateBooking = catchAsync(async (req, res, next) => {
       const { name, email } = getUser;
 
       await Promise.all([
+        User.findByIdAndUpdate(user, { isActiveTrip: false }),
         SendEmailTrip({
           typeMesssage: 'cancelled',
           name,
