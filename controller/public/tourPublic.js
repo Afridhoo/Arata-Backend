@@ -9,6 +9,7 @@ import { checkTokenIsValid } from '../../helper/tokenHelper.js';
 import { CategoriesTour } from '../../models/model_categories.js';
 import { Favorite } from '../../models/model_favorite.js';
 import errorApp from '../../helper/errorQuery.js';
+import Branch from '../../models/model_branch.js';
 
 export const getTourHomePage = catchAsync(async (req, res, next) => {
   const [getGuide, getTour] = await Promise.all([
@@ -145,13 +146,7 @@ export const getOneTour = catchAsync(async (req, res, next) => {
 
   const check = await Tour.exists({ _id: id, isPrivate: true });
 
-  if (check)
-    return next(
-      new errorApp(
-        "TourPrivate",
-        400,
-      ),
-    );
+  if (check) return next(new errorApp('TourPrivate', 400));
 
   const getTour = await Tour.aggregate([
     { $match: { _id: new mongoose.Types.ObjectId(id) } },
@@ -320,7 +315,8 @@ export const getAllTour = catchAsync(async (req, res, next) => {
   const page = Math.max(Number(limit) || 1, 1);
   const limits = 10;
 
-  const [getCategories, value] = await Promise.all([
+  const [branch, getCategories, value] = await Promise.all([
+    Branch.find({ isActive: true }),
     CategoriesTour.find({ status: 'active' }),
 
     Tour.aggregate([
@@ -345,7 +341,7 @@ export const getAllTour = catchAsync(async (req, res, next) => {
 
     data: {
       value,
-
+      branch,
       getCategories,
     },
   });

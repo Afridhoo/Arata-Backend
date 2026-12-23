@@ -21,6 +21,8 @@ import {
   deleteTour,
   getIsActiveTourTrip,
   getOneToursBooking,
+  getPickupPoint,
+  getPickupPointByIdTour,
   getToursBooking,
   GetToursBookingStats,
   updateDatesTour,
@@ -115,6 +117,16 @@ RouteRouter.route('/getTourPrivate').get(
   protect,
   accsess('user', 'admin'),
   GetTourPrivate,
+);
+RouteRouter.route('/pickupPoint').get(
+  protect,
+  accsess('admin'),
+  getPickupPoint,
+);
+RouteRouter.route('/pickupPoint/:idTour').get(
+  protect,
+  accsess('admin'),
+  getPickupPointByIdTour,
 );
 
 RouteRouter.route('/:id')

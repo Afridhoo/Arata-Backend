@@ -15,6 +15,106 @@ import { NotificationDateTour } from '../../../../helper/handlerNotification.js'
 import { handleOneObjMongoose } from '../../../../helper/handlerObjMongoose.js';
 import { Documentation } from '../../../../models/model_dokumentation.js';
 
+export const getPickupPoint = catchAsync(async (req, res, next) => {
+  const getTour = await Tour.aggregate([
+    { $match: { isBooking: true, isActiveTripTour: false } },
+
+    {
+      $project: {
+        slot: 1,
+        maxGroupSize: 1,
+        startLocation: 1,
+        dateOptions: 1,
+        name: 1,
+        isPrivate: 1,
+        imageCover: 1,
+      },
+    },
+  ]);
+
+  res.status(200).json({
+    status: 'succsess',
+    data: getTour,
+  });
+});
+export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
+  const { idTour } = req.params;
+
+  const getTour = await Tour.aggregate([
+    { $match: { _id: handleOneObjMongoose(idTour) } },
+
+    {
+      $lookup: {
+        from: 'bookings',
+        let: { idTour: '$_id' },
+        pipeline: [
+          {
+            $match: {
+              $expr: { $eq: ['$$idTour', '$tour'] },
+              status: 'pending',
+            },
+          },
+          {
+            $lookup: {
+              from: 'addresses',
+              localField: 'addressSelected',
+              foreignField: '_id',
+              as: 'address',
+            },
+          },
+
+          { $unwind: '$address' },
+
+          {
+            $lookup: {
+              from: 'users',
+              localField: 'user',
+              foreignField: '_id',
+              as: 'user',
+            },
+          },
+          { $unwind: '$user' },
+
+          {
+            $project: {
+              'user.name': 1,
+              'user.telphone': 1,
+              'user.photo': 1,
+              quantity: 1,
+
+              address: 1,
+              dateSelected: 1,
+              bookingDate: 1,
+              totalPrice: 1,
+            },
+          },
+        ],
+        as: 'booking',
+      },
+    },
+
+    {
+      $project: {
+        booking: 1,
+        slot: 1,
+        maxGroupSize: 1,
+        startLocation: 1,
+        dateOptions: 1,
+        name: 1,
+        locations: 1,
+        isPrivate: 1,
+        imageCover: 1,
+      },
+    },
+  ]);
+
+
+  res.status(200).json({
+    status: 'succsess',
+    data: getTour?.[0],
+  });
+});
+
 export const getIsActiveTourTrip = catchAsync(async (req, res, next) => {
   const tour = await Tour.aggregate([
     { $match: { isActiveTripTour: true } },
@@ -64,8 +164,6 @@ export const getIsActiveTourTrip = catchAsync(async (req, res, next) => {
       },
     },
   ]);
-
-
 
   res.status(200).json({
     status: 'sucsess',
@@ -295,7 +393,6 @@ export const getOneToursBooking = catchAsync(async (req, res, next) => {
                 ],
               },
             },
-
           },
 
           {
@@ -306,7 +403,7 @@ export const getOneToursBooking = catchAsync(async (req, res, next) => {
               as: 'userInfo',
             },
           },
-          
+
           { $unwind: '$userInfo' },
           {
             $project: {

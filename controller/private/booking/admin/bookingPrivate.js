@@ -13,7 +13,6 @@ import { User } from '../../../../models/model_user.js';
 import { UserDelayed } from '../../../../models/model_userDelayed.js';
 import { formatDate } from '../../../../helper/convertDate.js';
 import { SendEmailTrip } from '../../../../Api/Email/SendEmail.js';
-import { handleObjMongoose } from '../../../../helper/handlerObjMongoose.js';
 
 function getChartDateRange(range, now = new Date()) {
   const jakartaOffset = 7 * 60 * 60 * 1000;
@@ -343,7 +342,7 @@ export const updateBooking = catchAsync(async (req, res, next) => {
 
         Tour.findByIdAndUpdate(tourId, {
           slot: slot + quantity,
-          isBooking: getAllQty > 0,
+          isBooking: slot + quantity === maxGroupSize ? false : true,
           soldOut: false,
         }),
         Booking.findByIdAndUpdate(bookingId, {

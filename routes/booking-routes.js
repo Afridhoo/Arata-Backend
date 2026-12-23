@@ -4,6 +4,7 @@ import { insertParams } from '../controller/controller_handler.js';
 
 import {
   getAllValueBooking,
+
   getRevenueBooking,
   updateBooking,
 } from '../controller/private/booking/admin/bookingPrivate.js';
@@ -23,7 +24,9 @@ bookingRouter
   .route('/')
   .get(accsess('admin'), getAllValueBooking)
   .post(accsess('user', 'admin'), insertParams, chekingMaxGroup, postBookingMe);
-  
+
+
+
 bookingRouter.route('/getRevenue').get(accsess('admin'), getRevenueBooking);
 bookingRouter.route('/meBooking').get(accsess('user', 'admin'), getUserBooking);
 bookingRouter

@@ -22,6 +22,7 @@ import cookieParser from 'cookie-parser';
 import { documentationRouter } from './routes/histories-routes.js';
 import { userJoinedDelayedRouter } from './routes/userJoinedDelayed-routes.js';
 import { addressRouter } from './routes/address-routes.js';
+import { branchRouter } from './routes/branch-routes.js';
 
 export const app = express();
 
@@ -73,6 +74,7 @@ app.use('/api/v1/favorite', favoriteRouter);
 app.use('/api/v1/documentation', documentationRouter);
 app.use('/api/v1/categories', categoriesRouter);
 app.use('/api/v1/userJoinedDelayed', userJoinedDelayedRouter);
+app.use('/api/v1/branch', branchRouter);
 
 app.all('*splat', (req, res, next) => {
   const err = new Error(`Undefined Url To ${req.originalUrl}`);

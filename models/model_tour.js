@@ -9,6 +9,11 @@ const tourSchema = new mongoose.Schema(
       trim: true,
       maxlength: [40, 'A tour name must have less or equal then 40 characters'],
     },
+    branch: {
+      type: mongoose.Schema.ObjectId,
+      ref: 'Branch',
+      required: [true, 'Cabang Harus Dipilih'],
+    },
 
     duration: {
       type: Number,
