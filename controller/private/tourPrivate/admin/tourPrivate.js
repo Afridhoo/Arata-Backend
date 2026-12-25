@@ -17,7 +17,7 @@ import { Documentation } from '../../../../models/model_dokumentation.js';
 
 export const getPickupPoint = catchAsync(async (req, res, next) => {
   const getTour = await Tour.aggregate([
-    { $match: { isBooking: true, isActiveTripTour: false } },
+    { $match: { isBooking: true } },
 
     {
       $project: {
@@ -28,7 +28,6 @@ export const getPickupPoint = catchAsync(async (req, res, next) => {
         name: 1,
         isPrivate: 1,
         imageCover: 1,
-        
       },
     },
   ]);
@@ -93,6 +92,13 @@ export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
               from: 'pickuppointusers',
               localField: 'user._id',
               foreignField: 'user',
+              pipeline: [
+                {
+                  $match: {
+                    statusPickup: { $in: ['pending', 'ongoing', 'arrived'] },
+                  },
+                },
+              ],
               as: 'pickupPointUser',
             },
           },

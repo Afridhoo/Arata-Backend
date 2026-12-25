@@ -5,11 +5,15 @@ import {
   Notification_Trip_Finish,
   Notification_Trip_OneLocationFinish,
 } from '../../../../helper/handlerNotification.js';
-import { handleOneObjMongoose } from '../../../../helper/handlerObjMongoose.js';
+import {
+  handleObjMongoose,
+  handleOneObjMongoose,
+} from '../../../../helper/handlerObjMongoose.js';
 import { Booking } from '../../../../models/model_booking.js';
 import { Documentation } from '../../../../models/model_dokumentation.js';
 import { GuideHistory } from '../../../../models/model_guideHistory.js';
 import { Guide } from '../../../../models/model_guides.js';
+import { pickupPointUser } from '../../../../models/model_pickupPointUser.js';
 import { Tour } from '../../../../models/model_tour.js';
 import { User } from '../../../../models/model_user.js';
 
@@ -49,6 +53,10 @@ export const UpdateUserBooking = catchAsync(async (req, res, next) => {
     await Promise.all([
       Documentation.create(formatDocumentation),
       Tour.findByIdAndUpdate(tourId, { isActiveTripTour: true }),
+      Booking.updateMany(
+        { _id: { $in: handleObjMongoose(userBookingId) } },
+        { status: 'ongoing' },
+      ),
     ]);
   }
   if (checkIsDocIsReady) {
@@ -120,7 +128,7 @@ export const getTourGuides = catchAsync(async (req, res, next) => {
           {
             $match: {
               $expr: { $eq: ['$$idTour', '$tour'] },
-              status: 'confirmed',
+              status: { $in: ['confirmed', 'pickup', 'ongoing'] },
             },
           },
           {
@@ -276,7 +284,7 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
   const [getTour, getAllGuideHandle, getBooking] = await Promise.all([
     Tour.findById(tourId),
     Guide.find({ tour: tourId }),
-    Booking.find({ user: { $in: userId }, status: 'confirmed' }),
+    Booking.find({ user: { $in: userId }, status: 'ongoing' }),
   ]);
 
   const { name, locations, maxGroupSize, startLocation } = getTour;
@@ -357,8 +365,12 @@ export const UpdateDestinationHandle = catchAsync(async (req, res, next) => {
 
   if (checkFinal === 1 && status === 'finished') {
     await Promise.all([
+      pickupPointUser.updateMany(
+        { tour: tourId },
+        { statusPickup: 'finished' },
+      ),
       Booking.updateMany(
-        { user: { $in: userId }, status: 'confirmed' },
+        { user: { $in: userId }, status: 'ongoing' },
         { status: 'finished', dateFinished: Date.now(), inviteActive: false },
       ),
       Documentation.updateOne(

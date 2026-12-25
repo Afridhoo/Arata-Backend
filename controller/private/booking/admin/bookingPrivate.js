@@ -344,6 +344,9 @@ export const updateBooking = catchAsync(async (req, res, next) => {
           slot: slot + quantity,
           isBooking: slot + quantity === maxGroupSize ? false : true,
           soldOut: false,
+          userPrivateId: userPrivateId.filter(
+            (x) => x.toString() !== user.toString(),
+          ),
         }),
         Booking.findByIdAndUpdate(bookingId, {
           status: 'cancelled',

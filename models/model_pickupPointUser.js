@@ -11,10 +11,12 @@ const pickupPointUserSchema = new mongoose.Schema({
       required: [true, 'Kordinat Masih Kosong'],
     },
   },
+  locationUser: { lat: Number, lng: Number },
+  locationStaff: { lat: Number, lng: Number },
 
   statusPickup: {
     type: String,
-    enum: ['pending', 'ongoing', 'arrived'],
+    enum: ['pending', 'ongoing', 'arrived', 'finished'],
     default: 'pending',
   },
 
@@ -40,7 +42,7 @@ const pickupPointUserSchema = new mongoose.Schema({
     ref: 'User',
     required: [true, 'user still empty'],
   },
-  
+
   tour: {
     type: mongoose.Schema.ObjectId,
     ref: 'Tour',

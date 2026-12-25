@@ -14,7 +14,9 @@ export const CreateUserJoinedDelayed = catchAsync(async (req, res, next) => {
 
   const getBooking = await Booking.findOne({ inviteCode, inviteActive: true });
 
-  if (!getBooking)
+
+
+  if (!getBooking || getBooking)
     return next(new errorApp('Code Tidak Tersedia Atau Tidak Valid Lagi', 404));
 
   if (getBooking.userJoined.includes(handleOneObjMongoose(middelwareReq._id)))
@@ -31,7 +33,7 @@ export const CreateUserJoinedDelayed = catchAsync(async (req, res, next) => {
     userJoined: middelwareReq._id,
   }).select('_id statusAccept');
 
-  if (getUserJoinedDelayed.statusAccept === 'cancel')
+  if (getUserJoinedDelayed?.statusAccept === 'cancel')
     return next(
       new errorApp(
         'Permintaan Anda Saat Ini Ditolak, Silahkan Hubungi Teman Anda Untuk Mengkonfirmasi Permintaan Anda Ulang',

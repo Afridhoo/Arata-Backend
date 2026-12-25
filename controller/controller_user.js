@@ -84,15 +84,9 @@ export const getStatsMe = catchAsync(async (req, res, next) => {
 });
 
 export const findUserBy = catchAsync(async (req, res, next) => {
-  const {
-    searchValue,
-    role,
-    page,
-    _idArr = [],
-    
-  } = req.query || {};
+  const { searchValue, role, page, _idArr = [] } = req.query || {};
 
-  const regex =  {};
+  const regex = {};
   const userPrivate = {};
 
   if (_idArr.length > 0) {
@@ -118,7 +112,7 @@ export const findUserBy = catchAsync(async (req, res, next) => {
 
   res.status(200).json({
     status: 'sucsess',
-    data: user ,
+    data: user,
     userPrivate: Object.keys(userPrivate).length > 0 ? userPrivate : [],
   });
 });
@@ -128,7 +122,7 @@ export const getTrip = catchAsync(async (req, res, next) => {
 
   const getBooking = await Booking.findOne({
     user: middelwareReq?._id,
-    status: 'confirmed',
+    status: { $in: ['confirmed', 'pickup', 'ongoing'] },
   });
 
   const [getReview, getGuideReview, getTourTrip] = await Promise.all([
