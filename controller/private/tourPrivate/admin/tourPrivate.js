@@ -28,6 +28,7 @@ export const getPickupPoint = catchAsync(async (req, res, next) => {
         name: 1,
         isPrivate: 1,
         imageCover: 1,
+        
       },
     },
   ]);
@@ -62,7 +63,7 @@ export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
           {
             $match: {
               $expr: { $eq: ['$$idTour', '$tour'] },
-              status: { $in: ['pending', 'pickup'] },
+              status: { $in: ['confirmed', 'pickup'] },
             },
           },
           {
@@ -95,8 +96,12 @@ export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
               as: 'pickupPointUser',
             },
           },
-
-          { $unwind: '$pickupPointUser' },
+          {
+            $unwind: {
+              path: '$pickupPointUser',
+              preserveNullAndEmptyArrays: true,
+            },
+          },
 
           {
             $project: {
@@ -264,7 +269,7 @@ export const getToursBooking = catchAsync(async (req, res, next) => {
   const { limit, guideAssigned, guideReady, date, booking, name } =
     req.query || {};
 
-  const match = { isActiveTripTour: true };
+  const match = { isBooking: true };
   const sorts = {};
 
   const checkDate = date === 'dateNotExist';

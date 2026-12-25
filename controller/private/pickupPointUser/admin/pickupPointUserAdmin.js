@@ -9,6 +9,31 @@ import { pickupPointUser } from '../../../../models/model_pickupPointUser.js';
 import { Tour } from '../../../../models/model_tour.js';
 import { User } from '../../../../models/model_user.js';
 
+export const DeletePickupPointUser = catchAsync(async (req, res, next) => {
+  const { id } = req.params;
+  const getPickupPoint = await pickupPointUser.findByIdAndDelete(id);
+
+  await Promise.all([
+    Booking.findOneAndUpdate(
+      { user: getPickupPoint.user, status: 'pickup' },
+      { status: 'confirmed' },
+    ),
+    pickupPointUser.updateMany(
+      {
+        groupUserId: { $in: [getPickupPoint.user] },
+        statusPickup: 'pending',
+      },
+      {
+        groupUserId: getPickupPoint.groupUserId.filter(
+          (x) => x !== getPickupPoint.user,
+        ),
+      },
+    ),
+  ]);
+
+  res.status(204).send();
+});
+
 export const PostPickupPointUser = catchAsync(async (req, res, next) => {
   const body = req.body.data;
 
@@ -51,7 +76,7 @@ export const PostPickupPointUser = catchAsync(async (req, res, next) => {
       data?.map((x) =>
         pickupPointUser.findByIdAndUpdate(
           x._id,
-          { coordinates: x.coordinates },
+          { coordinates: x.coordinates, updatedAt: Date.now() },
           { runValidators: true },
         ),
       ),
