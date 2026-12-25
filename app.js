@@ -16,13 +16,13 @@ import { guideRouter } from './routes/guide-routes.js';
 import { guideHistoriesRouter } from './routes/guideHistories-routes.js';
 import { guideReviewRouter } from './routes/guideReview-routes.js';
 import { favoriteRouter } from './routes/favorite-routes.js';
-;
 import { categoriesRouter } from './routes/categories-routes.js';
 import cookieParser from 'cookie-parser';
 import { documentationRouter } from './routes/histories-routes.js';
 import { userJoinedDelayedRouter } from './routes/userJoinedDelayed-routes.js';
 import { addressRouter } from './routes/address-routes.js';
 import { branchRouter } from './routes/branch-routes.js';
+import { pickupPointUserRouter } from './routes/pickupPointUser.js';
 
 export const app = express();
 
@@ -75,6 +75,7 @@ app.use('/api/v1/documentation', documentationRouter);
 app.use('/api/v1/categories', categoriesRouter);
 app.use('/api/v1/userJoinedDelayed', userJoinedDelayedRouter);
 app.use('/api/v1/branch', branchRouter);
+app.use('/api/v1/pickupPointUser', pickupPointUserRouter);
 
 app.all('*splat', (req, res, next) => {
   const err = new Error(`Undefined Url To ${req.originalUrl}`);

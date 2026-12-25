@@ -45,13 +45,24 @@ export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
 
     {
       $lookup: {
+        from: 'branches',
+        localField: 'branch',
+        foreignField: '_id',
+        as: 'branch',
+      },
+    },
+
+    { $unwind: '$branch' },
+
+    {
+      $lookup: {
         from: 'bookings',
         let: { idTour: '$_id' },
         pipeline: [
           {
             $match: {
               $expr: { $eq: ['$$idTour', '$tour'] },
-              status: 'pending',
+              status: { $in: ['pending', 'pickup'] },
             },
           },
           {
@@ -73,14 +84,34 @@ export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
               as: 'user',
             },
           },
+
           { $unwind: '$user' },
+
+          {
+            $lookup: {
+              from: 'pickuppointusers',
+              localField: 'user._id',
+              foreignField: 'user',
+              as: 'pickupPointUser',
+            },
+          },
+
+          { $unwind: '$pickupPointUser' },
 
           {
             $project: {
               'user.name': 1,
+              'user._id': 1,
               'user.telphone': 1,
               'user.photo': 1,
+              'pickupPointUser.coordinates': 1,
+              'pickupPointUser.createdAt': 1,
+              'pickupPointUser.updatedAt': 1,
+              'pickupPointUser.groupUserId': 1,
+              'pickupPointUser.statusPickup': 1,
+              'pickupPointUser._id': 1,
               quantity: 1,
+              status: 1,
 
               address: 1,
               dateSelected: 1,
@@ -103,11 +134,12 @@ export const getPickupPointByIdTour = catchAsync(async (req, res, next) => {
         name: 1,
         locations: 1,
         isPrivate: 1,
+        pickupPointUsersSaved: 1,
         imageCover: 1,
+        branch: 1,
       },
     },
   ]);
-
 
   res.status(200).json({
     status: 'succsess',

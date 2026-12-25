@@ -34,7 +34,14 @@ const bookingSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'confirmed', 'finished', 'cancelled', 'ongoing'],
+      enum: [
+        'pending',
+        'pickup',
+        'confirmed',
+        'finished',
+        'cancelled',
+        'ongoing',
+      ],
       default: 'pending',
     },
 
